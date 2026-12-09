@@ -2314,10 +2314,11 @@ private struct EnhanceStatus: View {
 /// A title's words, outlined while typing in it like the other fields.
 private struct TitleTextBox: View {
     @Binding var text: String
+    @State private var draft = ""
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextEditor(text: $text)
+        TextEditor(text: $draft)
             .font(.system(size: 11.5))
             .scrollContentBackground(.hidden)
             .focused($focused)
@@ -2325,6 +2326,16 @@ private struct TitleTextBox: View {
             .frame(height: 68)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.field))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.text.opacity(focused ? 0.85 : 0)))
+            .onAppear { draft = text }
+            .onChange(of: draft) { _, value in
+                if focused, value != text { text = value }
+            }
+            .onChange(of: text) { _, value in
+                if !focused { draft = value }
+            }
+            .onChange(of: focused) { _, isFocused in
+                if !isFocused, draft != text { text = draft }
+            }
     }
 }
 
