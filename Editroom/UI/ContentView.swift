@@ -180,7 +180,7 @@ private struct EditorToolbarRow: View {
                     MagicButton(model: model)
                         .padding(.trailing, 8)
                 }
-                PillButton(title: "Export", prominent: true) { model.showExport = true }
+                PillButton(title: String(localized: "Export"), prominent: true) { model.showExport = true }
                     .help("Export (\(ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))")
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -352,20 +352,22 @@ struct MagicButton: View {
             if let stage = state.stage {
                 // What it's doing right now, while the thinking show runs; the swarm says "Editing".
                 if stage != "Editing", let doing = state.activity { return Self.sentence(doing) }
-                return stage
+                return String(localized: String.LocalizationValue(stage))
             }
             guard let s = ai.status else { return nil }
             if let name = ai.agent?.name, s.hasPrefix("\(name) is ") { return Self.sentence(String(s.dropFirst(name.count + 4))) }
             return s
         }
-        return ai.ready ?? state.status ?? state.stage
+        return ai.ready ?? state.status ?? state.stage.map { String(localized: String.LocalizationValue($0)) }
     }
-    private static func sentence(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    private static func sentence(_ s: String) -> String {
+        String(localized: String.LocalizationValue(s.prefix(1).uppercased() + s.dropFirst()))
+    }
     private static func clipped(_ s: String) -> String { s.count > 40 ? String(s.prefix(39)) + "…" : s }
     /// Who's working, in the button: Claude or ChatGPT, or Local for Editroom's own cut.
     private var worker: String? {
         if ai.running { return ai.agent?.name }
-        return state.busy || state.stage != nil ? "Local" : nil
+        return state.busy || state.stage != nil ? String(localized: "Local") : nil
     }
     /// While Magic works, hovering offers Stop in the same space.
     private var offerStop: Bool { working && hovering }
@@ -422,7 +424,7 @@ struct MagicButton: View {
                 // Sized for who's working (or Magic), with room for Stop: it changes size only when a run
                 // starts or ends, never during one.
                 face(worker ?? "Magic", spinning: worker != nil).hidden()
-                face("Stop", icon: "stop.fill").hidden()
+                face(String(localized: "Stop"), icon: "stop.fill").hidden()
                 Group {
                     if let worker {
                         face(worker, spinning: true)
@@ -460,8 +462,8 @@ struct MagicButton: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             connections.refresh()
         }
-        .help(working ? "Stop Magic (esc)" : !hasMedia ? "Import some clips first"
-              : "Magic: have Claude or ChatGPT edit, or make a quick cut")
+        .help(working ? String(localized: "Stop Magic (esc)") : !hasMedia ? String(localized: "Import some clips first")
+              : String(localized: "Magic: have Claude or ChatGPT edit, or make a quick cut"))
         // One popover: what to make, or what the AI said when it finished.
         .popover(isPresented: Binding(get: { ai.asking || ai.note != nil },
                                       set: { if !$0 { ai.asking = false; ai.note = nil } }), arrowEdge: .bottom) {

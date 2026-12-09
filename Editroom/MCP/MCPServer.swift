@@ -435,41 +435,41 @@ enum MCPHandler {
         }
         func on(_ verb: String, _ what: String?) -> String { what.map { "\(verb) \($0)" } ?? verb }
         switch name {
-        case "list_media": return "going through the media"
-        case "get_project": return "reading the timeline"
-        case "list_looks": return "browsing looks"
-        case "look_at_media": return on("looking at", asset())
-        case "note_media": return on("taking notes on", asset())
-        case "analyze_media": return on("studying", asset())
-        case "get_transcript": return on("reading what’s said in", asset())
-        case "get_frame": return asset().map { "checking a frame of \($0)" } ?? "checking a frame"
+        case "list_media": return String(localized: "going through the media")
+        case "get_project": return String(localized: "reading the timeline")
+        case "list_looks": return String(localized: "browsing looks")
+        case "look_at_media": return on(String(localized: "looking at"), asset())
+        case "note_media": return on(String(localized: "taking notes on"), asset())
+        case "analyze_media": return on(String(localized: "studying"), asset())
+        case "get_transcript": return on(String(localized: "reading what’s said in"), asset())
+        case "get_frame": return asset().map { String(localized: "checking a frame of \($0)") } ?? String(localized: "checking a frame")
         case "search_media":
-            if let q = quoted("said") { return "searching for \(q)" }
-            return on("searching for", quoted("shows") ?? "a shot")
-        case "add_clip": return on("placing", asset())
-        case "add_title": return on("adding the title", quoted("text"))
-        case "add_solid": return "adding a solid"
-        case "move_clip": return on("moving", clip())
-        case "trim_clip": return on("trimming", clip())
-        case "split_clip": return on("splitting", clip())
-        case "delete_clips": return "removing clips"
-        case "remove_range": return "taking out a stretch"
-        case "duplicate_clip": return on("duplicating", clip())
-        case "set_speed", "set_speed_ramp": return on("changing the speed of", clip())
-        case "reverse_clip": return on("reversing", clip())
-        case "freeze_frame": return on("freezing a frame of", clip())
-        case "set_grade": return on("grading", clip())
-        case "set_audio": return on("mixing", clip())
-        case "detach_audio": return on("detaching the sound of", clip())
-        case "set_transition": return "adding a transition"
-        case "set_transform": return on("framing", clip())
-        case "set_title_style": return (args["clip_ids"] as? [String]).map { Set($0).count > 1 } == true ? "styling titles" : "styling the title"
-        case "set_sequence": return "setting up the sequence"
-        case "add_track", "set_track": return "arranging tracks"
-        case "set_marker", "delete_markers": return "marking moments"
-        case "set_in_out": return "setting the in and out"
-        case "download_media": return on("downloading", quoted("name"))
-        case "history": return "undoing a step"
+            if let q = quoted("said") { return String(localized: "searching for \(q)") }
+            return on(String(localized: "searching for"), quoted("shows") ?? String(localized: "a shot"))
+        case "add_clip": return on(String(localized: "placing"), asset())
+        case "add_title": return on(String(localized: "adding the title"), quoted("text"))
+        case "add_solid": return String(localized: "adding a solid")
+        case "move_clip": return on(String(localized: "moving"), clip())
+        case "trim_clip": return on(String(localized: "trimming"), clip())
+        case "split_clip": return on(String(localized: "splitting"), clip())
+        case "delete_clips": return String(localized: "removing clips")
+        case "remove_range": return String(localized: "taking out a stretch")
+        case "duplicate_clip": return on(String(localized: "duplicating"), clip())
+        case "set_speed", "set_speed_ramp": return on(String(localized: "changing the speed of"), clip())
+        case "reverse_clip": return on(String(localized: "reversing"), clip())
+        case "freeze_frame": return on(String(localized: "freezing a frame of"), clip())
+        case "set_grade": return on(String(localized: "grading"), clip())
+        case "set_audio": return on(String(localized: "mixing"), clip())
+        case "detach_audio": return on(String(localized: "detaching the sound of"), clip())
+        case "set_transition": return String(localized: "adding a transition")
+        case "set_transform": return on(String(localized: "framing"), clip())
+        case "set_title_style": return (args["clip_ids"] as? [String]).map { Set($0).count > 1 } == true ? String(localized: "styling titles") : String(localized: "styling the title")
+        case "set_sequence": return String(localized: "setting up the sequence")
+        case "add_track", "set_track": return String(localized: "arranging tracks")
+        case "set_marker", "delete_markers": return String(localized: "marking moments")
+        case "set_in_out": return String(localized: "setting the in and out")
+        case "download_media": return on(String(localized: "downloading"), quoted("name"))
+        case "history": return String(localized: "undoing a step")
         default: return nil
         }
     }

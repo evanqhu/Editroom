@@ -43,7 +43,7 @@ enum LocalTitle {
     static func plan(request: String, playhead: Double, project p: Project) -> LocalPointed.Outcome {
         let edit = p.clips.filter { $0.kind == .video || $0.kind == .image }
         guard let first = edit.map(\.start).min(), let last = edit.map(\.end).max() else {
-            return LocalPointed.Outcome(said: "There's no edit on the timeline to put a title on.")
+            return LocalPointed.Outcome(said: String(localized: "There's no edit on the timeline to put a title on."))
         }
         let where_ = spot(request, fps: p.fps)
         let length = min(3, max(1, (last - first) * 0.25))

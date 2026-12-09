@@ -54,7 +54,7 @@ struct KeyCombo: Codable, Hashable {
         if shift { s += "⇧" }
         if command { s += "⌘" }
         switch key {
-        case "space": s += "Space"
+        case "space": s += String(localized: "Space")
         case "delete": s += "⌫"
         case "forwardDelete": s += "⌦"
         case "left": s += "←"
@@ -65,8 +65,8 @@ struct KeyCombo: Codable, Hashable {
         case "end": s += "End"
         case "return": s += "↩"
         case "tab": s += "⇥"
-        case "pageUp": s += "Page Up"
-        case "pageDown": s += "Page Down"
+        case "pageUp": s += String(localized: "Page Up")
+        case "pageDown": s += String(localized: "Page Down")
         default: s += key.uppercased()
         }
         return s
@@ -117,55 +117,55 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .new: "New"
-        case .open: "Open…"
-        case .save: "Save"
-        case .saveAs: "Save As…"
-        case .importMedia: "Import Media…"
-        case .export: "Export…"
-        case .closeTab: "Close"
-        case .previousTab: "Show Previous Tab"
-        case .nextTab: "Show Next Tab"
-        case .undo: "Undo"
-        case .redo: "Redo"
-        case .playPause: "Play / Pause"
-        case .stepBack: "Back One Frame"
-        case .stepForward: "Forward One Frame"
-        case .previousEdit: "Previous Edit"
-        case .nextEdit: "Next Edit"
-        case .goToStart: "Go to Start"
-        case .goToEnd: "Go to End"
-        case .loop: "Loop Playback"
-        case .fullScreenViewer: "Full Screen Viewer"
-        case .selectTool: "Select Tool"
-        case .cutTool: "Cut Tool"
-        case .split: "Split at Playhead"
-        case .addDissolve: "Add Dissolve"
-        case .detachAudio: "Detach Audio"
-        case .duplicate: "Duplicate"
-        case .freezeFrame: "Freeze Frame"
-        case .reverse: "Reverse"
-        case .copyProperties: "Copy Properties"
-        case .pasteProperties: "Paste Properties"
-        case .copyGrade: "Copy Grade"
-        case .pasteGrade: "Paste Grade"
-        case .delete: "Delete"
-        case .rippleDelete: "Ripple Delete"
-        case .rippleTrimStart: "Ripple Trim Start to Playhead"
-        case .rippleTrimEnd: "Ripple Trim End to Playhead"
-        case .revealInMedia: "Reveal in Media"
-        case .addText: "Add Text"
-        case .addMarker: "Add Marker"
-        case .setIn: "Set In"
-        case .setOut: "Set Out"
-        case .clearInOut: "Clear In and Out"
-        case .zoomIn: "Zoom In"
-        case .zoomOut: "Zoom Out"
-        case .zoomToFit: "Zoom to Fit"
-        case .snapping: "Snapping"
-        case .sticky: "Sticky Edges"
-        case .skimming: "Skimming"
-        case .audioScrubbing: "Audio Scrubbing"
+        case .new: String(localized: "New")
+        case .open: String(localized: "Open…")
+        case .save: String(localized: "Save")
+        case .saveAs: String(localized: "Save As…")
+        case .importMedia: String(localized: "Import Media…")
+        case .export: String(localized: "Export…")
+        case .closeTab: String(localized: "Close")
+        case .previousTab: String(localized: "Show Previous Tab")
+        case .nextTab: String(localized: "Show Next Tab")
+        case .undo: String(localized: "Undo")
+        case .redo: String(localized: "Redo")
+        case .playPause: String(localized: "Play / Pause")
+        case .stepBack: String(localized: "Back One Frame")
+        case .stepForward: String(localized: "Forward One Frame")
+        case .previousEdit: String(localized: "Previous Edit")
+        case .nextEdit: String(localized: "Next Edit")
+        case .goToStart: String(localized: "Go to Start")
+        case .goToEnd: String(localized: "Go to End")
+        case .loop: String(localized: "Loop Playback")
+        case .fullScreenViewer: String(localized: "Full Screen Viewer")
+        case .selectTool: String(localized: "Select Tool")
+        case .cutTool: String(localized: "Cut Tool")
+        case .split: String(localized: "Split at Playhead")
+        case .addDissolve: String(localized: "Add Dissolve")
+        case .detachAudio: String(localized: "Detach Audio")
+        case .duplicate: String(localized: "Duplicate")
+        case .freezeFrame: String(localized: "Freeze Frame")
+        case .reverse: String(localized: "Reverse")
+        case .copyProperties: String(localized: "Copy Properties")
+        case .pasteProperties: String(localized: "Paste Properties")
+        case .copyGrade: String(localized: "Copy Grade")
+        case .pasteGrade: String(localized: "Paste Grade")
+        case .delete: String(localized: "Delete")
+        case .rippleDelete: String(localized: "Ripple Delete")
+        case .rippleTrimStart: String(localized: "Ripple Trim Start to Playhead")
+        case .rippleTrimEnd: String(localized: "Ripple Trim End to Playhead")
+        case .revealInMedia: String(localized: "Reveal in Media")
+        case .addText: String(localized: "Add Text")
+        case .addMarker: String(localized: "Add Marker")
+        case .setIn: String(localized: "Set In")
+        case .setOut: String(localized: "Set Out")
+        case .clearInOut: String(localized: "Clear In and Out")
+        case .zoomIn: String(localized: "Zoom In")
+        case .zoomOut: String(localized: "Zoom Out")
+        case .zoomToFit: String(localized: "Zoom to Fit")
+        case .snapping: String(localized: "Snapping")
+        case .sticky: String(localized: "Sticky Edges")
+        case .skimming: String(localized: "Skimming")
+        case .audioScrubbing: String(localized: "Audio Scrubbing")
         }
     }
 

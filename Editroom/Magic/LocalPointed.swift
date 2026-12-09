@@ -57,9 +57,9 @@ enum LocalPointed {
         // The selected clips.
         if selection {
             let chosen = (named.isEmpty ? ptr.selected : named).compactMap { id in p.clips.first { $0.id == id } }
-            guard !chosen.isEmpty else { return Outcome(said: "Nothing was selected. Select clips on the timeline first, then ask again.") }
+            guard !chosen.isEmpty else { return Outcome(said: String(localized: "Nothing was selected. Select clips on the timeline first, then ask again.")) }
             let ids = p.unlocked(p.linked(Set(chosen.map(\.id))))
-            guard !ids.isEmpty else { return Outcome(said: "The selected clips are on locked tracks, so nothing was changed.") }
+            guard !ids.isEmpty else { return Outcome(said: String(localized: "The selected clips are on locked tracks, so nothing was changed.")) }
             let n = chosen.filter { ids.contains($0.id) && $0.kind != .audio }.count
             let what = named.isEmpty ? plural(max(n, 1), "selected clip")
                 : "clip" + (chosen.count == 1 ? " " : "s ") + chosen.map { p.name(of: $0) }.joined(separator: ", ")
@@ -85,7 +85,7 @@ enum LocalPointed {
         // The in/out range.
         if range {
             guard let r = typedSpan.map({ (start: $0.start, end: min($0.end, p.duration)) }) ?? ptr.range, r.end > r.start else {
-                return Outcome(said: typedSpan != nil ? "That time is past the end of the edit." : "There's no in/out range set. Mark one with I and O, then ask again.")
+                return Outcome(said: typedSpan != nil ? String(localized: "That time is past the end of the edit.") : String(localized: "There's no in/out range set. Mark one with I and O, then ask again."))
             }
             let span = String(format: "%.1fs to %.1fs", r.start, r.end)
             let all = p.unlocked(Set(p.clips.map(\.id)))
@@ -150,7 +150,7 @@ enum LocalPointed {
         let at = String(format: "%.1fs", t)
         let all = p.unlocked(Set(p.clips.map(\.id)))
         if says(["after", "end here", "end at", "end it", "ends at", "ends here", "stop at", "stop here", "finish", "rest of"]) {
-            guard p.clips.contains(where: { all.contains($0.id) && $0.end > t + 1e-3 }) else { return Outcome(said: "Nothing comes after the playhead.") }
+            guard p.clips.contains(where: { all.contains($0.id) && $0.end > t + 1e-3 }) else { return Outcome(said: String(localized: "Nothing comes after the playhead.")) }
             edits.append(.change(nil, "End here") { q in
                 _ = q.split(ids: q.unlocked(Set(q.clips.map(\.id))), at: t)
                 let locked = Set(q.clips.map(\.trackID).filter { q.isLocked($0) })
@@ -159,7 +159,7 @@ enum LocalPointed {
             return Outcome(plan: MCPDraft.plan(base: p, edits: edits), said: "Ended it at \(at), taking out everything after.")
         }
         if says(["before", "start here", "start at", "start it", "starts at", "starts here", "begin", "open at", "open here"]) {
-            guard t > 1e-3 else { return Outcome(said: "The playhead is at the start, so there's nothing before it.") }
+            guard t > 1e-3 else { return Outcome(said: String(localized: "The playhead is at the start, so there's nothing before it.")) }
             edits.append(.change(nil, "Start here") { q in
                 _ = q.split(ids: q.unlocked(Set(q.clips.map(\.id))), at: t)
                 let locked = Set(q.clips.map(\.trackID).filter { q.isLocked($0) })
@@ -170,7 +170,7 @@ enum LocalPointed {
         }
         if says(["split", "cut", "blade", "slice"]) {
             let under = p.clips.filter { all.contains($0.id) && $0.start < t - 1e-3 && $0.end > t + 1e-3 }
-            guard !under.isEmpty else { return Outcome(said: "There's no clip under the playhead to split.") }
+            guard !under.isEmpty else { return Outcome(said: String(localized: "There's no clip under the playhead to split.")) }
             edits.append(.change(under.first!.id, "Split") { q in _ = q.split(ids: Set(under.map(\.id)), at: t) })
             return Outcome(plan: MCPDraft.plan(base: p, edits: edits), said: "Split \(plural(under.count, "clip")) at \(at).")
         }
@@ -291,7 +291,7 @@ extension LocalPointed {
         guard let track = p.videoTracks.first(where: { t in p.clips.contains { $0.trackID == t.id && ($0.kind == .video || $0.kind == .image) } }) else {
             return nil
         }
-        guard !p.isLocked(track.id) else { return Outcome(said: "The main video track is locked, so nothing was moved.") }
+        guard !p.isLocked(track.id) else { return Outcome(said: String(localized: "The main video track is locked, so nothing was moved.")) }
         let shots = p.clips.filter { $0.trackID == track.id && ($0.kind == .video || $0.kind == .image) }.sorted { $0.start < $1.start }
         func name(_ id: UUID) -> String { p.assets.first { $0.id == id }?.name ?? labels.first { $0.id == id }?.name ?? "that clip" }
         /// A clip named with @clip:, or the first use of a file.

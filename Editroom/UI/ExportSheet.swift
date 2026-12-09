@@ -41,7 +41,7 @@ struct ExportSheet: View {
             return ("\(item.0) (\(Int(s.width)) × \(Int(s.height)))", h)
         }
         let source = size(nil)
-        return [("Source (\(Int(source.width)) × \(Int(source.height)))", nil)] + scaled
+        return [(String(localized: "Source (\(Int(source.width)) × \(Int(source.height)))"), nil)] + scaled
     }
 
     private var isVideo: Bool { settings.format == .mp4 }
@@ -75,11 +75,11 @@ struct ExportSheet: View {
     }
 
     static let loudnessTargets: [(String, Double?)] = [
-        ("As mixed", nil), ("−14 LUFS · web, YouTube", -14), ("−16 LUFS · podcasts", -16), ("−23 LUFS · broadcast", -23),
+        (String(localized: "As mixed"), nil), (String(localized: "−14 LUFS · web, YouTube"), -14), (String(localized: "−16 LUFS · podcasts"), -16), (String(localized: "−23 LUFS · broadcast"), -23),
     ]
 
     static func loudnessLabel(_ v: Double?) -> String {
-        guard let v else { return "As mixed" }
+        guard let v else { return String(localized: "As mixed") }
         return "\(Int(v)) LUFS".replacingOccurrences(of: "-", with: "−")
     }
 
@@ -91,7 +91,7 @@ struct ExportSheet: View {
     private var form: some View {
         let h = Self.fieldHeight
         return VStack(spacing: 8) {
-            row("Filename") {
+            row(String(localized: "Filename")) {
                 HStack(spacing: 0) {
                     // The name takes the row and scrolls inside it; the extension Editroom adds stays pinned at the end.
                     TextField("", text: $name)
@@ -111,19 +111,19 @@ struct ExportSheet: View {
                 .contentShape(Rectangle())
                 .onTapGesture { nameFocused = true }
             }
-            row("Location") {
+            row(String(localized: "Location")) {
                 FolderButton(folder: folder, height: h, action: chooseFolder)
             }
             if let r = model.project.playRange {
-                row("Range") {
-                    SheetMenu(label: settings.rangeOnly ? "In to out · " + RangeReadout.length(r.end - r.start) : "Whole timeline", height: h) {
-                        Button("In to out · " + RangeReadout.length(r.end - r.start)) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
+                row(String(localized: "Range")) {
+                    SheetMenu(label: settings.rangeOnly ? String(localized: "In to out · \(RangeReadout.length(r.end - r.start))") : String(localized: "Whole timeline"), height: h) {
+                        Button(String(localized: "In to out · \(RangeReadout.length(r.end - r.start))")) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
                         Button("Whole timeline") { settings.rangeOnly = false; player.load(model, project: model.project) }
                     }
                 }
             }
-            row("Format") {
-                let label = isVideo ? "MP4 Video" : isXML ? "FCPXML Timeline" : "WAV Audio"
+            row(String(localized: "Format")) {
+                let label = isVideo ? String(localized: "MP4 Video") : isXML ? String(localized: "FCPXML Timeline") : String(localized: "WAV Audio")
                 let symbol = isVideo ? "film" : isXML ? "chevron.left.forwardslash.chevron.right" : "waveform"
                 SheetMenu(label: label, symbol: symbol, height: h) {
                     Button("MP4 Video") { settings.format = .mp4 }
@@ -135,14 +135,14 @@ struct ExportSheet: View {
                 }
             }
             if isVideo {
-                row("Resolution") {
+                row(String(localized: "Resolution")) {
                     SheetMenu(label: heights.first { $0.1 == settings.height }?.0 ?? heights[0].0, height: h) {
                         ForEach(heights, id: \.0) { item in
                             Button(item.0) { settings.height = item.1 }
                         }
                     }
                 }
-                row("Shape") {
+                row(String(localized: "Shape")) {
                     SheetMenu(label: settings.shape.label, height: h) {
                         ForEach(ExportSettings.Shape.allCases, id: \.self) { shape in
                             Button(shape.label) {
@@ -152,7 +152,7 @@ struct ExportSheet: View {
                         }
                     }
                 }
-                row("Codec") {
+                row(String(localized: "Codec")) {
                     // An HDR project is always 10-bit HEVC in HLG (H.264 can't carry HDR).
                     if model.project.isHDR {
                         SheetMenu(label: "HEVC · HDR (HLG)", height: h) {
@@ -167,8 +167,8 @@ struct ExportSheet: View {
                         }
                     }
                 }
-                row("Quality") {
-                    SheetMenu(label: settings.quality == .high ? "High" : "Web", height: h) {
+                row(String(localized: "Quality")) {
+                    SheetMenu(label: settings.quality == .high ? String(localized: "High") : String(localized: "Web"), height: h) {
                         Button("High") { settings.quality = .high }
                         Button("Web") { settings.quality = .web }
                     }
@@ -176,8 +176,8 @@ struct ExportSheet: View {
             }
             // Whether there's sound, and how loud: one menu ("No audio" only for video; a WAV is its sound).
             if !isXML {
-                row("Audio") {
-                    SheetMenu(label: isVideo && !settings.includeAudio ? "No audio" : Self.loudnessLabel(settings.loudness), height: h) {
+                row(String(localized: "Audio")) {
+                    SheetMenu(label: isVideo && !settings.includeAudio ? String(localized: "No audio") : Self.loudnessLabel(settings.loudness), height: h) {
                         if isVideo {
                             Button("No audio") { settings.includeAudio = false }
                             Divider()
@@ -254,7 +254,7 @@ struct ExportSheet: View {
                     Spacer(minLength: 8)
                     statDivider
                     Spacer(minLength: 8)
-                    stat("doc", "\(out.clips.count) clips")
+                    stat("doc", String(localized: "\(out.clips.count) clips"))
                 } else if isVideo {
                     stat("display", "\(Int(size.width)) × \(Int(size.height))")
                     Spacer(minLength: 8)
@@ -293,9 +293,10 @@ struct ExportSheet: View {
                     .foregroundStyle(SheetStyle.label)
             }
             VStack(alignment: .leading, spacing: 6) {
-                xmlSummaryLine("film", "\(p.videoTracks.count) video tracks · \(vClips) clips")
-                xmlSummaryLine("waveform", "\(p.audioTracks.count) audio tracks · \(aClips) clips")
-                xmlSummaryLine("slider.horizontal.3", "Cuts, transforms, speed, dissolves, audio levels\(markers > 0 ? ", \(markers) markers" : "")")
+                xmlSummaryLine("film", String(localized: "\(p.videoTracks.count) video tracks · \(vClips) clips"))
+                xmlSummaryLine("waveform", String(localized: "\(p.audioTracks.count) audio tracks · \(aClips) clips"))
+                let markerSummary = markers > 0 ? String(localized: ", \(markers) markers") : ""
+                xmlSummaryLine("slider.horizontal.3", String(localized: "Cuts, transforms, speed, dissolves, audio levels") + markerSummary)
             }
             Spacer(minLength: 0)
             Text("Editroom-only effects (color grades, voice isolation, equalizers, speed ramps) don't transfer via XML.")
@@ -375,7 +376,7 @@ struct ExportSheet: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.directoryURL = folder
-        panel.prompt = "Choose"
+        panel.prompt = String(localized: "Choose")
         if panel.runModal() == .OK, let url = panel.url { folder = url }
     }
 
@@ -392,20 +393,20 @@ struct ExportSheet: View {
         let url = folder.appendingPathComponent(clean + "." + settings.fileExtension)
         if FileManager.default.fileExists(atPath: url.path) {
             let alert = EditroomAlert()
-            alert.messageText = "Replace “\(url.lastPathComponent)”?"
-            alert.informativeText = "A file with this name already exists in \(folder.lastPathComponent)."
-            alert.addButton(withTitle: "Replace")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = String(localized: "Replace “\(url.lastPathComponent)”?")
+            alert.informativeText = String(localized: "A file with this name already exists in \(folder.lastPathComponent).")
+            alert.addButton(withTitle: String(localized: "Replace"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         model.commitLive()
         let p = model.project
         if settings.format == .wav && !p.clips.contains(where: { $0.kind == .audio }) {
-            failure = "There's no audio on the timeline."
+            failure = String(localized: "There's no audio on the timeline.")
             return
         }
         if settings.format == .fcpxml && p.clips.isEmpty {
-            failure = "There's nothing on the timeline."
+            failure = String(localized: "There's nothing on the timeline.")
             return
         }
         model.setExportTarget(name: clean, directory: folder.path)
@@ -431,8 +432,8 @@ struct ExportSheet: View {
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            PillButton(title: "Cancel", prominent: false, large: true, shortcut: .cancelAction) { model.showExport = false }
-            PillButton(title: "Export", prominent: true, large: true, shortcut: .defaultAction) { start() }
+            PillButton(title: String(localized: "Cancel"), prominent: false, large: true, shortcut: .cancelAction) { model.showExport = false }
+            PillButton(title: String(localized: "Export"), prominent: true, large: true, shortcut: .defaultAction) { start() }
                 .disabled(model.project.duration <= 0)
         }
     }

@@ -54,7 +54,7 @@ struct ExportProgressPill: View {
     private func status(_ item: ExportQueue.Item) -> String {
         let pct = "\(Int(queue.progress * 100))%"
         guard let left = queue.timeLeft else { return pct }
-        return pct + "  ·  " + Timecode.short(left) + " left"
+        return String(localized: "\(pct)  ·  \(Timecode.short(left)) left")
     }
 }
 
@@ -75,9 +75,9 @@ private struct ExportList: View {
                     Spacer(minLength: 8)
                     switch item.status {
                     case .running, .waiting:
-                        IconButton(symbol: "xmark", size: 22, help: "Cancel") { queue.cancel(item.id) }
+                        IconButton(symbol: "xmark", size: 22, help: String(localized: "Cancel")) { queue.cancel(item.id) }
                     case .done:
-                        IconButton(symbol: "magnifyingglass", size: 22, help: "Show in Finder") {
+                        IconButton(symbol: "magnifyingglass", size: 22, help: String(localized: "Show in Finder")) {
                             NSWorkspace.shared.activateFileViewerSelecting([item.url])
                         }
                     default:
@@ -119,10 +119,10 @@ private struct ExportList: View {
         }
         switch item.status {
         case .running: return kind + " · \(Int(queue.progress * 100))%"
-        case .waiting: return kind + " · waiting"
-        case .done: return kind + " · " + (item.loudnessNote ?? "done")
+        case .waiting: return kind + String(localized: " · waiting")
+        case .done: return kind + " · " + (item.loudnessNote ?? String(localized: "done"))
         case .failed(let m): return m
-        case .cancelled: return kind + " · cancelled"
+        case .cancelled: return kind + String(localized: " · cancelled")
         }
     }
 }

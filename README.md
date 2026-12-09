@@ -14,6 +14,8 @@ Because it's open source, you can download the Xcode project and add, remove, or
 
 Download the latest release from [GitHub Releases](https://github.com/robbietilton/Editroom/releases/latest), open the DMG and drag Editroom to Applications. Editroom checks for updates itself (Editroom › Check for Updates…).
 
+此分支提供简体中文界面。应用默认跟随 macOS 的语言设置，也可以在「系统设置 > 通用 > 语言与地区 > 应用程序」中为 Editroom 单独选择「简体中文」。更改后重新打开应用。
+
 ## Features
 
 ### Editing

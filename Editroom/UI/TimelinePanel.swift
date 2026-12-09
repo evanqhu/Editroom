@@ -39,24 +39,24 @@ struct TimelineToolbar: View {
         // Left: tools and the edits they go with. Right: editing modes and zoom.
         HStack(spacing: 8) {
             HStack(spacing: 2) {
-                ToolKey(symbol: "cursorarrow", on: model.tool == .move, help: "Select (V or A)") { model.tool = .move }
-                ToolKey(symbol: "scissors", on: model.tool == .cut, help: "Cut (C)") { model.tool = .cut }
+                ToolKey(symbol: "cursorarrow", on: model.tool == .move, help: String(localized: "Select (V or A)")) { model.tool = .move }
+                ToolKey(symbol: "scissors", on: model.tool == .cut, help: String(localized: "Cut (C)")) { model.tool = .cut }
             }
             .padding(3)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.bg))
-            TextAction(title: "Split", help: "Split at Playhead (⌘K)") { model.splitAtPlayhead() }
-            TextAction(title: "Delete", help: "Delete (⌫)") { model.deleteSelected() }
+            TextAction(title: String(localized: "Split"), help: String(localized: "Split at Playhead (⌘K)")) { model.splitAtPlayhead() }
+            TextAction(title: String(localized: "Delete"), help: String(localized: "Delete (⌫)")) { model.deleteSelected() }
                 .disabled(model.selection.isEmpty && model.mediaSelection.isEmpty && model.folderSelection.isEmpty)
             if model.project.inPoint != nil || model.project.outPoint != nil {
                 RangeReadout(model: model).padding(.leading, 4)
             }
             Spacer()
-            ToggleChip(title: "Strip", on: model.thumbnails, help: "Filmstrip: pictures in clips. Off shows clips as flat color by type") { model.thumbnails.toggle() }
-            ToggleChip(title: "Snap", on: model.snapping, help: "Snapping (S)") { model.snapping.toggle() }
-            ToggleChip(title: "Sticky", on: model.sticky, help: "Sticky Edges (R): clips touching a clip that changes length move with it") { model.sticky.toggle() }
-            ToggleChip(title: "Skim", on: model.skimming, help: "Skimming (K): hover the timeline to preview frames") { model.skimming.toggle() }
-            ToggleChip(title: "Audio", on: model.audioScrub, help: "Audio Scrubbing (⇧S): hear sound while dragging the playhead or skimming") { model.audioScrub.toggle() }
-            IconButton(symbol: "arrow.left.and.right", help: "Zoom to Fit (⇧Z)") { model.zoomToFit() }
+            ToggleChip(title: String(localized: "Strip"), on: model.thumbnails, help: String(localized: "Filmstrip: pictures in clips. Off shows clips as flat color by type")) { model.thumbnails.toggle() }
+            ToggleChip(title: String(localized: "Snap"), on: model.snapping, help: String(localized: "Snapping (S)")) { model.snapping.toggle() }
+            ToggleChip(title: String(localized: "Sticky"), on: model.sticky, help: String(localized: "Sticky Edges (R): clips touching a clip that changes length move with it")) { model.sticky.toggle() }
+            ToggleChip(title: String(localized: "Skim"), on: model.skimming, help: String(localized: "Skimming (K): hover the timeline to preview frames")) { model.skimming.toggle() }
+            ToggleChip(title: String(localized: "Audio"), on: model.audioScrub, help: String(localized: "Audio Scrubbing (⇧S): hear sound while dragging the playhead or skimming")) { model.audioScrub.toggle() }
+            IconButton(symbol: "arrow.left.and.right", help: String(localized: "Zoom to Fit (⇧Z)")) { model.zoomToFit() }
                 .padding(.leading, 4)
         }
         .padding(.horizontal, 12)
@@ -100,7 +100,8 @@ struct RangeReadout: View {
     private func point(_ label: String, _ t: Double) -> some View {
         Button { model.seek(to: t) } label: {
             HStack(spacing: 5) {
-                Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
+                Text(String(localized: String.LocalizationValue(label)))
+                    .font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
                 Text(Timecode.string(t, fps: model.project.fps))
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.text)
@@ -108,7 +109,7 @@ struct RangeReadout: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Go to \(label) (\(label == "In" ? "I" : "O") sets it)")
+        .help(label == "In" ? String(localized: "Go to In (I sets it)") : String(localized: "Go to Out (O sets it)"))
     }
 
     static func length(_ s: Double) -> String {
@@ -488,10 +489,10 @@ struct TrackHeaders: View {
                         .frame(width: TimelineLayout.headerWidth(model), height: TimelineLayout.captionRow)
                         .offset(y: ruler + cy - view.scrollY)
                 }
-                AddTrackButton(label: "Video") { model.addTrack(.video) }
+                AddTrackButton(label: String(localized: "Video")) { model.addTrack(.video) }
                     .frame(width: TimelineLayout.headerWidth(model), height: TimelineLayout.zone)
                     .offset(y: ruler + layout.videoZoneY - view.scrollY)
-                AddTrackButton(label: "Audio") { model.addTrack(.audio) }
+                AddTrackButton(label: String(localized: "Audio")) { model.addTrack(.audio) }
                     .frame(width: TimelineLayout.headerWidth(model), height: TimelineLayout.zone)
                     .offset(y: ruler + layout.audioZoneY - view.scrollY)
 
@@ -521,7 +522,7 @@ struct CaptionHeader: View {
                 .font(Theme.mono(11.5, .semibold))
                 .foregroundStyle(track.hidden ? Theme.textFaint : Theme.text)
                 .frame(width: 24, alignment: .leading)
-            MiniKey(symbol: track.hidden ? "eye.slash" : "eye", on: track.hidden, help: track.hidden ? "Show Captions" : "Hide Captions") {
+            MiniKey(symbol: track.hidden ? "eye.slash" : "eye", on: track.hidden, help: track.hidden ? String(localized: "Show Captions") : String(localized: "Hide Captions")) {
                 model.setCaptionsHidden(!track.hidden)
             }
             Text("Captions")
@@ -539,7 +540,7 @@ struct CaptionHeader: View {
         .onTapGesture { model.focusCaptions() }
         .help("Captions: click for their style")
         .contextMenu {
-            Button(track.hidden ? "Show Captions" : "Hide Captions") { model.setCaptionsHidden(!track.hidden) }
+            Button(track.hidden ? String(localized: "Show Captions") : String(localized: "Hide Captions")) { model.setCaptionsHidden(!track.hidden) }
             Divider()
             Button("Delete Caption Track") { model.removeCaptionTrack() }
         }
@@ -643,14 +644,14 @@ struct TrackHeader: View {
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { rename() }
             if track.kind == .audio {
-                LetterToggle(letter: "M", on: track.muted, color: Theme.text, help: "Mute") { update { $0.muted.toggle() } }
-                LetterToggle(letter: "S", on: track.solo, color: Theme.text, help: "Solo") { update { $0.solo.toggle() } }
+                LetterToggle(letter: "M", on: track.muted, color: Theme.text, help: String(localized: "Mute")) { update { $0.muted.toggle() } }
+                LetterToggle(letter: "S", on: track.solo, color: Theme.text, help: String(localized: "Solo")) { update { $0.solo.toggle() } }
             } else {
-                MiniKey(symbol: track.hidden ? "eye.slash" : "eye", on: track.hidden, help: track.hidden ? "Show" : "Hide") {
+                MiniKey(symbol: track.hidden ? "eye.slash" : "eye", on: track.hidden, help: track.hidden ? String(localized: "Show") : String(localized: "Hide")) {
                     update { $0.hidden.toggle() }
                 }
             }
-            MiniKey(symbol: "lock", on: track.locked, help: track.locked ? "Unlock" : "Lock") {
+            MiniKey(symbol: "lock", on: track.locked, help: track.locked ? String(localized: "Unlock") : String(localized: "Lock")) {
                 update { $0.locked.toggle() }
             }
             Spacer(minLength: 0)
@@ -672,7 +673,7 @@ struct TrackHeader: View {
         .background(Theme.panel)
         .overlay(Hairline(), alignment: .bottom)
         .contextMenu {
-            Button(name.isEmpty ? "Name Track…" : "Rename Track…") { rename() }
+            Button(name.isEmpty ? String(localized: "Name Track…") : String(localized: "Rename Track…")) { rename() }
             if !name.isEmpty { Button("Clear Name") { update { $0.name = nil } } }
             Divider()
             if track.kind == .audio {
@@ -792,7 +793,7 @@ struct LevelMeter: View {
                 ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: seg)), with: .color(col))
             }
         }
-        .help(r.clipped ? "Clipping" : "Level")
+        .help(r.clipped ? String(localized: "Clipping") : String(localized: "Level"))
     }
 }
 

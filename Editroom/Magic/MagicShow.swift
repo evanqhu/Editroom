@@ -265,7 +265,7 @@ final class MagicShow: NSObject {
             MagicThinking.current?.analyze(assets: visualIDs)
             let found = await analyze(visuals, song: song) { done, total in
                 guard run == runID else { return }
-                state.status = done < total ? "Analyzing \(done) of \(total)" : nil
+                state.status = done < total ? String(localized: "Analyzing \(done) of \(total)") : nil
             }
             // Stopped meanwhile: nothing to do.
             guard run == runID else { return }
@@ -282,7 +282,7 @@ final class MagicShow: NSObject {
                     if let message = o.message { return message }
                     // "Kept only IMG_1607 (2 shots out); everything else off the timeline." for a focused request.
                     return o.focused ? o.summary.prefix(1).uppercased() + o.summary.dropFirst() + "." : "Improved your edit: \(o.summary)."
-                } ?? "Your edit already looks good; nothing to change."
+                } ?? String(localized: "Your edit already looks good; nothing to change.")
                 if outcome?.message == nil { notes += outcome?.notes ?? [] }
                 if CommandLine.arguments.contains("--magic") {
                     FileHandle.standardError.write("MAGIC IMPROVE \(outcome?.summary ?? "nothing to change") (\(outcome?.plan.tasks.count ?? 0) edits) recipe: \(recipe.summary)\n".data(using: .utf8)!)

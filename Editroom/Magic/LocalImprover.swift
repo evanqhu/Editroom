@@ -49,11 +49,11 @@ enum LocalImprover {
             }
             if recipe.levelGains.isEmpty {
                 return Outcome(plan: MagicPlan(base: p, tasks: []), summary: "", focused: true,
-                               message: "There's no audio on the timeline to level.")
+                               message: String(localized: "There's no audio on the timeline to level."))
             }
             guard !edits.isEmpty else {
                 return Outcome(plan: MagicPlan(base: p, tasks: []), summary: "", focused: true,
-                               message: "Your audio clips are already at the same level.")
+                               message: String(localized: "Your audio clips are already at the same level."))
             }
             var parts = levelEdits(p).isEmpty ? [] : [levelPart(edits)]
             if let look = recipe.look, look != "none" { parts.append("one look (\(look))") }
@@ -554,7 +554,7 @@ enum LocalImprover {
         if edits.isEmpty, judgedNone || !notes.isEmpty {
             let text = notes.map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: ". ")
             return Outcome(plan: MagicPlan(base: p, tasks: []), summary: "", notes: notes, focused: true,
-                           message: text.isEmpty ? "Your edit already looks good; nothing to change." : text + ".")
+                           message: text.isEmpty ? String(localized: "Your edit already looks good; nothing to change.") : text + ".")
         }
         guard !edits.isEmpty else { return nil }
         // The length only when it was part of the job: a focused request ("only IMG_1607") just says what it did.

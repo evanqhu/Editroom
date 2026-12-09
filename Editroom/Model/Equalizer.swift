@@ -15,11 +15,11 @@ struct Equalizer: Codable, Hashable {
 
         var title: String {
             switch self {
-            case .clearerVoice: "Clearer Voice"
-            case .backgroundMusic: "Background Music"
-            case .phoneCall: "Phone Call"
-            case .fuller: "Fuller"
-            case .crisper: "Crisper"
+            case .clearerVoice: String(localized: "Clearer Voice")
+            case .backgroundMusic: String(localized: "Background Music")
+            case .phoneCall: String(localized: "Phone Call")
+            case .fuller: String(localized: "Fuller")
+            case .crisper: String(localized: "Crisper")
             }
         }
 

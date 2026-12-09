@@ -95,13 +95,20 @@ struct InspectorView: View {
     private func title(_ clips: [Clip]) -> String {
         if clips.isEmpty, showsCaptions {
             let n = model.captionSelection.count
-            return n > 1 ? "\(n) captions" : n == 1 ? "Caption" : "Captions"
+            return n > 1 ? String(localized: "\(n) captions") : n == 1 ? String(localized: "Caption") : String(localized: "Captions")
         }
-        if clips.isEmpty { return "Sequence" }
+        if clips.isEmpty { return String(localized: "Sequence") }
         let groups = Set(clips.map { $0.linkID ?? $0.id })
-        if groups.count == 1, let c = primary(clips) { return model.project.name(of: c) }
+        if groups.count == 1, let c = primary(clips) {
+            switch c.kind {
+            case .text where c.text.string.isEmpty: return String(localized: "Text")
+            case .solid: return String(localized: "Solid")
+            case .video, .audio, .image: return model.project.asset(c.assetID)?.name ?? String(localized: "Missing")
+            default: return model.project.name(of: c)
+            }
+        }
         // A video and its own sound are one clip.
-        return "\(groups.count) clips"
+        return String(localized: "\(groups.count) clips")
     }
 
     private func headerSymbol(_ clips: [Clip]) -> String {
@@ -143,24 +150,24 @@ struct InspectorView: View {
             InspectorSection("Style", menu: SectionMenu(reset: track.style == plainStyle ? nil : {
                 model.setCaptionStyle { $0 = plainStyle }
             }, resettable: true)) {
-                titleRow("Font", icon: "textformat") {
+                titleRow(String(localized: "Font"), icon: "textformat") {
                     FontPicker(selection: track.style.fontName ?? "") { family in
                         model.setCaptionStyle { $0.fontName = family.isEmpty ? nil : family }
                     }
                     .frame(width: 150)
                 }
-                titleRow("Weight", icon: "bold") {
-                    Segments(options: ["Regular", "Bold"], selected: track.style.isBold ? 1 : 0) { i in
+                titleRow(String(localized: "Weight"), icon: "bold") {
+                    Segments(options: [String(localized: "Regular"), String(localized: "Bold")], selected: track.style.isBold ? 1 : 0) { i in
                         model.setCaptionStyle { $0.bold = i == 1 ? nil : false }
                     }
                     .frame(width: 150)
                 }
-                ParamRow(icon: .symbol("textformat.size"), label: "Size", value: track.style.size, range: CaptionStyle.sizeRange,
+                ParamRow(icon: .symbol("textformat.size"), label: String(localized: "Size"), value: track.style.size, range: CaptionStyle.sizeRange,
                          logarithmic: true,
                          format: { "\(Int($0.rounded()))" },
                          onEditing: done,
                          onChange: { v in model.setCaptionStyle(live: true) { $0.size = v.rounded() } })
-                ParamRow(icon: .symbol("arrow.left.and.right.text.vertical"), label: "Tracking", value: track.style.tracking ?? 0,
+                ParamRow(icon: .symbol("arrow.left.and.right.text.vertical"), label: String(localized: "Tracking"), value: track.style.tracking ?? 0,
                          range: CaptionStyle.trackingRange, step: 0.5,
                          format: { v in
                              let r = (v * 10).rounded() / 10
@@ -171,23 +178,23 @@ struct InspectorView: View {
                              let r = (v * 10).rounded() / 10
                              model.setCaptionStyle(live: true) { $0.tracking = r == 0 ? nil : r }
                          })
-                titleRow("Align", icon: "text.aligncenter") {
-                    Segments(options: ["Left", "Center", "Right"], selected: CaptionAlign.allCases.firstIndex(of: track.style.alignment) ?? 1) { i in
+                titleRow(String(localized: "Align"), icon: "text.aligncenter") {
+                    Segments(options: [String(localized: "Left"), String(localized: "Center"), String(localized: "Right")], selected: CaptionAlign.allCases.firstIndex(of: track.style.alignment) ?? 1) { i in
                         model.setCaptionStyle { $0.align = i == 1 ? nil : CaptionAlign.allCases[i] }
                     }
                     .frame(width: 150)
                 }
-                titleRow("Words", icon: "text.word.spacing") {
-                    Segments(options: ["Together", "As said"], selected: track.style.reveals ? 1 : 0) { i in
+                titleRow(String(localized: "Words"), icon: "text.word.spacing") {
+                    Segments(options: [String(localized: "Together"), String(localized: "As said")], selected: track.style.reveals ? 1 : 0) { i in
                         model.setCaptionStyle { $0.reveal = i == 1 ? true : nil }
                     }
                     .frame(width: 150)
                 }
                 .help("Show each caption whole, or each word as it's said")
-                captionColorRow("Text", icon: "textformat", on: nil, color: track.style.textColor) { s, c in s.textColor = c }
-                captionColorRow("Word highlight", icon: "highlighter", on: track.style.highlight, color: track.style.highlightColor,
+                captionColorRow(String(localized: "Text"), icon: "textformat", on: nil, color: track.style.textColor) { s, c in s.textColor = c }
+                captionColorRow(String(localized: "Word highlight"), icon: "highlighter", on: track.style.highlight, color: track.style.highlightColor,
                                 toggle: { $0.highlight.toggle() }) { s, c in s.highlightColor = c }
-                captionColorRow("Outline", icon: "a.square", on: track.style.outline, color: track.style.outlineColor,
+                captionColorRow(String(localized: "Outline"), icon: "a.square", on: track.style.outline, color: track.style.outlineColor,
                                 toggle: { $0.outline.toggle() }) { s, c in s.outlineColor = c }
                 if model.captionsWaiting {
                     Text("Listening for what's said in the captioned clips…")
@@ -276,9 +283,9 @@ struct InspectorView: View {
         ("1440p  2560 × 1440", 2560, 1440),
         ("1080p  1920 × 1080", 1920, 1080),
         ("720p  1280 × 720", 1280, 720),
-        ("Vertical  1080 × 1920", 1080, 1920),
-        ("Vertical 4K  2160 × 3840", 2160, 3840),
-        ("Square  1080 × 1080", 1080, 1080),
+        (String(localized: "Vertical  1080 × 1920"), 1080, 1920),
+        (String(localized: "Vertical 4K  2160 × 3840"), 2160, 3840),
+        (String(localized: "Square  1080 × 1080"), 1080, 1080),
     ]
 
     @ViewBuilder private var sequenceSection: some View {
@@ -312,7 +319,7 @@ struct InspectorView: View {
                 Button("SDR (Rec. 709)") { model.setHDR(false) }
                 Button("HDR (HLG)") { model.setHDR(true) }
             }
-            Text(p.isHDR ? "HDR footage keeps its bright highlights and exports as 10\u{2011}bit HEVC." : "HDR footage is converted to SDR.")
+            Text(p.isHDR ? String(localized: "HDR footage keeps its bright highlights and exports as 10\u{2011}bit HEVC.") : String(localized: "HDR footage is converted to SDR."))
                 .font(.system(size: 10))
                 .foregroundStyle(Theme.textFaint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -365,7 +372,7 @@ struct InspectorView: View {
                                                            resettable: true, reset: offSpeed || ramped || offGain ? { model.resetPlayback(volume: Set(audio.map(\.id))) } : nil),
                              marked: offSpeed || ramped || offGain) {
                 if let first = audio.first {
-                    ParamRow(icon: .symbol("speaker.wave.2"), label: "Volume",
+                    ParamRow(icon: .symbol("speaker.wave.2"), label: String(localized: "Volume"),
                              value: first.gainDB, range: -60...12, format: formatDB,
                              onEditing: { if !$0 { model.commitLive() } },
                              onChange: { v in
@@ -376,7 +383,7 @@ struct InspectorView: View {
                              })
                 }
                 if let first = sourced.first {
-                    ParamRow(icon: .symbol("clock.arrow.circlepath"), label: "Speed",
+                    ParamRow(icon: .symbol("clock.arrow.circlepath"), label: String(localized: "Speed"),
                              value: first.speed * 100, range: 10...5000, logarithmic: true,
                              format: { "\(Int($0.rounded()))%" },
                              onEditing: { began in
@@ -468,7 +475,7 @@ struct InspectorView: View {
                                                                   remove: { effect(ids) { $0.voiceIsolation = nil } }),
                              accessory: AnyView(CaptionEye(on: e.on) { effect(ids) { $0.voiceIsolation?.on.toggle() } }),
                              status: AnyView(EnhanceStatus(media: model.media, files: files))) {
-                ParamRow(icon: .symbol("waveform"), label: "Amount", value: e.amount, range: 0...100,
+                ParamRow(icon: .symbol("waveform"), label: String(localized: "Amount"), value: e.amount, range: 0...100,
                          format: { "\(Int($0.rounded()))%" }, onEditing: done,
                          onChange: { v in liveEffect(ids) { $0.voiceIsolation?.amount = v.rounded() } })
                     .opacity(e.on ? 1 : 0.5)
@@ -488,21 +495,21 @@ struct InspectorView: View {
                                                             remove: { effect(ids) { $0.eq = nil } }),
                              accessory: AnyView(CaptionEye(on: e.on) { effect(ids) { $0.eq?.on.toggle() } })) {
                 Group {
-                    MenuField(label: e.preset?.title ?? (flat ? "Flat" : "Custom")) {
+                    MenuField(label: e.preset?.title ?? (flat ? String(localized: "Flat") : String(localized: "Custom"))) {
                         Button("Flat") { effect(ids) { $0.eq = Equalizer() } }
                         Divider()
                         ForEach(Equalizer.Preset.allCases, id: \.self) { preset in
                             Button(preset.title) { effect(ids) { $0.eq = preset.equalizer } }
                         }
                     }
-                    ForEach([("Bass", "speaker.wave.1", \Equalizer.bass), ("Mid", "speaker.wave.2", \Equalizer.mid),
-                             ("Treble", "speaker.wave.3", \Equalizer.treble)], id: \.0) { label, icon, key in
+                    ForEach([(String(localized: "Bass"), "speaker.wave.1", \Equalizer.bass), (String(localized: "Mid"), "speaker.wave.2", \Equalizer.mid),
+                             (String(localized: "Treble"), "speaker.wave.3", \Equalizer.treble)], id: \.0) { label, icon, key in
                         ParamRow(icon: .symbol(icon), label: label, value: e[keyPath: key], range: Equalizer.dbRange, step: 0.5,
                                  format: { v in v == 0 ? "0 dB" : String(format: "%+.1f dB", v) }, onEditing: done,
                                  onChange: { v in liveEffect(ids) { $0.eq?[keyPath: key] = (v * 2).rounded() / 2 } })
                     }
-                    titleRow("Low cut", icon: "waveform.path.badge.minus") {
-                        Segments(options: ["Off", "On"], selected: e.cutRumble ? 1 : 0) { i in effect(ids) { $0.eq?.cutRumble = i == 1 } }
+                    titleRow(String(localized: "Low cut"), icon: "waveform.path.badge.minus") {
+                        Segments(options: [String(localized: "Off"), String(localized: "On")], selected: e.cutRumble ? 1 : 0) { i in effect(ids) { $0.eq?.cutRumble = i == 1 } }
                             .frame(width: 150)
                     }
                 }
@@ -534,7 +541,8 @@ struct InspectorView: View {
             }
         }
         let name = section == .titlePosition && clips.contains(where: \.isTransformable) ? section.rawValue : title(section)
-        return InspectorPaste(section: section, title: "Paste \(name)") {
+        let localizedName = String(localized: String.LocalizationValue(name))
+        return InspectorPaste(section: section, title: String(localized: "Paste \(localizedName)")) {
             InspectorSectionState.discardFocus()
             let titles = model.pastedSections(section).map(title)
             titles.forEach(InspectorSectionState.open)
@@ -587,7 +595,7 @@ struct InspectorView: View {
                                                                   remove: { effect(ids) { $0.hueSaturation = nil } }),
                              accessory: AnyView(CaptionEye(on: hs.on) { effect(ids) { $0.hueSaturation?.on.toggle() } })) {
                 Group {
-                    titleRow("Colors", icon: "paintpalette") {
+                    titleRow(String(localized: "Colors"), icon: "paintpalette") {
                         MenuField(label: hueRange.label) {
                             ForEach(HueSaturation.Range.allCases, id: \.self) { r in
                                 Button(r.label + (hs.shift(r).isZero || r == .master ? "" : "  •")) { hueRange = r }
@@ -595,13 +603,13 @@ struct InspectorView: View {
                         }
                         .frame(width: 150)
                     }
-                    ParamRow(icon: .symbol("swatchpalette"), label: "Hue", value: shift.hue, range: -180...180,
+                    ParamRow(icon: .symbol("swatchpalette"), label: String(localized: "Hue"), value: shift.hue, range: -180...180,
                              format: { v in let n = Int(v.rounded()); return (n > 0 ? "+" : "") + "\(n)°" }, onEditing: done,
                              onChange: { v in setShift { $0.hue = v.rounded() } }, labelWidth: 66)
-                    ParamRow(icon: .symbol("drop.halffull"), label: "Saturation", value: shift.saturation, range: -100...100,
+                    ParamRow(icon: .symbol("drop.halffull"), label: String(localized: "Saturation"), value: shift.saturation, range: -100...100,
                              format: { v in let n = Int(v.rounded()); return (n > 0 ? "+" : "") + "\(n)" }, onEditing: done,
                              onChange: { v in setShift { $0.saturation = v.rounded() } }, labelWidth: 66)
-                    ParamRow(icon: .symbol("sun.max"), label: "Lightness", value: shift.lightness, range: -100...100,
+                    ParamRow(icon: .symbol("sun.max"), label: String(localized: "Lightness"), value: shift.lightness, range: -100...100,
                              format: { v in let n = Int(v.rounded()); return (n > 0 ? "+" : "") + "\(n)" }, onEditing: done,
                              onChange: { v in setShift { $0.lightness = v.rounded() } }, labelWidth: 66)
                 }
@@ -631,20 +639,20 @@ struct InspectorView: View {
                                         liveEffect(ids) { $0.levels?.midtones = g }
                                     },
                                     onEnd: { done(false) })
-                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Black", value: lv.black, range: 0...254,
+                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Black"), value: lv.black, range: 0...254,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { clip in let top = clip.levels?.white ?? 255; clip.levels?.black = min(v.rounded(), top - 1) } },
                              labelWidth: 66)
                     // Where the middle line is, on the same 0...255 scale as Black and White: halfway leaves the midtones,
                     // nearer black brightens them, nearer white darkens them. It keeps a little inside both.
-                    ParamRow(icon: .symbol("circle.bottomhalf.filled"), label: "Midtones", value: lv.midPoint, range: lv.midRange,
+                    ParamRow(icon: .symbol("circle.bottomhalf.filled"), label: String(localized: "Midtones"), value: lv.midPoint, range: lv.midRange,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in
                                  let g = lv.midtones(at: v.rounded())
                                  liveEffect(ids) { $0.levels?.midtones = g }
                              },
                              labelWidth: 66)
-                    ParamRow(icon: .symbol("sun.max"), label: "White", value: lv.white, range: 1...255,
+                    ParamRow(icon: .symbol("sun.max"), label: String(localized: "White"), value: lv.white, range: 1...255,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { clip in let bottom = clip.levels?.black ?? 0; clip.levels?.white = max(v.rounded(), bottom + 1) } },
                              labelWidth: 66)
@@ -661,16 +669,16 @@ struct InspectorView: View {
                                                          remove: { effect(ids) { $0.grain = nil } }),
                              accessory: AnyView(CaptionEye(on: g.on) { effect(ids) { $0.grain?.on.toggle() } })) {
                 Group {
-                    ParamRow(icon: .symbol("circle.dotted"), label: "Amount", value: g.amount, range: 0...100,
+                    ParamRow(icon: .symbol("circle.dotted"), label: String(localized: "Amount"), value: g.amount, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.grain?.amount = v.rounded() } })
-                    ParamRow(icon: .symbol("circle.grid.2x2"), label: "Size", value: g.size, range: 0...100,
+                    ParamRow(icon: .symbol("circle.grid.2x2"), label: String(localized: "Size"), value: g.size, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.grain?.size = v.rounded() } })
-                    ParamRow(icon: .symbol("aqi.high"), label: "Roughness", value: g.roughness, range: 0...100,
+                    ParamRow(icon: .symbol("aqi.high"), label: String(localized: "Roughness"), value: g.roughness, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.grain?.roughness = v.rounded() } }, labelWidth: 66)
-                    ParamRow(icon: .symbol("paintpalette"), label: "Chroma", value: g.colour, range: 0...100,
+                    ParamRow(icon: .symbol("paintpalette"), label: String(localized: "Chroma"), value: g.colour, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.grain?.chroma = v.rounded() } }, labelWidth: 66)
                 }
@@ -686,13 +694,13 @@ struct InspectorView: View {
                                                         remove: { effect(ids) { $0.mask = nil } }),
                              accessory: AnyView(CaptionEye(on: m.on) { effect(ids) { $0.mask?.on.toggle() } })) {
                 Group {
-                    ParamRow(icon: .symbol("square.dashed"), label: "Corners", value: m.corners, range: 0...100,
+                    ParamRow(icon: .symbol("square.dashed"), label: String(localized: "Corners"), value: m.corners, range: 0...100,
                              format: { "\(Int($0.rounded()))%" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.mask?.corners = v.rounded() } })
-                    ParamRow(icon: .symbol("aqi.medium"), label: "Feather", value: m.feather, range: 0...200,
+                    ParamRow(icon: .symbol("aqi.medium"), label: String(localized: "Feather"), value: m.feather, range: 0...200,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.mask?.feather = v.rounded() } })
-                    ParamRow(icon: .symbol("shadow"), label: "Shadow", value: m.shadow ?? 0, range: 0...100,
+                    ParamRow(icon: .symbol("shadow"), label: String(localized: "Shadow"), value: m.shadow ?? 0, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.mask?.shadow = v.rounded() } })
                 }
@@ -708,14 +716,14 @@ struct InspectorView: View {
                                                                 remove: { effect(ids) { $0.greenScreen = nil } }),
                              accessory: AnyView(CaptionEye(on: k.on) { effect(ids) { $0.greenScreen?.on.toggle() } })) {
                 Group {
-                    titleRow("Screen", icon: "rectangle.inset.filled") {
-                        Segments(options: ["Green", "Blue"], selected: k.blue ? 1 : 0) { i in effect(ids) { $0.greenScreen?.blue = i == 1 } }
+                    titleRow(String(localized: "Screen"), icon: "rectangle.inset.filled") {
+                        Segments(options: [String(localized: "Green"), String(localized: "Blue")], selected: k.blue ? 1 : 0) { i in effect(ids) { $0.greenScreen?.blue = i == 1 } }
                             .frame(width: 150)
                     }
-                    ParamRow(icon: .symbol("slider.horizontal.3"), label: "Amount", value: k.threshold, range: 0...100,
+                    ParamRow(icon: .symbol("slider.horizontal.3"), label: String(localized: "Amount"), value: k.threshold, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.greenScreen?.threshold = v.rounded() } })
-                    ParamRow(icon: .symbol("aqi.medium"), label: "Feather", value: k.feather, range: 0...100,
+                    ParamRow(icon: .symbol("aqi.medium"), label: String(localized: "Feather"), value: k.feather, range: 0...100,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.greenScreen?.feather = v.rounded() } })
                 }
@@ -729,17 +737,17 @@ struct InspectorView: View {
                                                                remove: { effect(ids) { $0.dropShadow = nil } }),
                              accessory: AnyView(CaptionEye(on: sh.on) { effect(ids) { $0.dropShadow?.on.toggle() } })) {
                 Group {
-                    titleColorRow("Color", icon: "paintpalette", color: sh.color, dim: !sh.on) { col in liveEffect(ids) { $0.dropShadow?.color = col } }
-                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Opacity", value: sh.opacity * 100, range: 0...100,
+                    titleColorRow(String(localized: "color.control", defaultValue: "Color"), icon: "paintpalette", color: sh.color, dim: !sh.on) { col in liveEffect(ids) { $0.dropShadow?.color = col } }
+                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Opacity"), value: sh.opacity * 100, range: 0...100,
                              format: { "\(Int($0.rounded()))%" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.dropShadow?.opacity = v.rounded() / 100 } })
-                    ParamRow(icon: .symbol("aqi.medium"), label: "Blur", value: sh.blur, range: 0...120,
+                    ParamRow(icon: .symbol("aqi.medium"), label: String(localized: "Blur"), value: sh.blur, range: 0...120,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.dropShadow?.blur = v.rounded() } })
-                    ParamRow(icon: .symbol("arrow.down"), label: "Distance", value: sh.distance, range: 0...120,
+                    ParamRow(icon: .symbol("arrow.down"), label: String(localized: "Distance"), value: sh.distance, range: 0...120,
                              format: { "\(Int($0.rounded()))" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.dropShadow?.distance = v.rounded() } })
-                    ParamRow(icon: .symbol("angle"), label: "Angle", value: sh.angle ?? 180, range: 0...360,
+                    ParamRow(icon: .symbol("angle"), label: String(localized: "Angle"), value: sh.angle ?? 180, range: 0...360,
                              format: { "\(Int($0.rounded()))°" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.dropShadow?.angle = v.rounded() == 180 ? nil : v.rounded() } })
                         .help("Which way the shadow falls: 0° up, 90° right, 180° down")
@@ -768,7 +776,7 @@ struct InspectorView: View {
                                                          remove: { effect(ids) { $0.blend = nil } }),
                              accessory: AnyView(CaptionEye(on: b.on) { effect(ids) { $0.blend?.on.toggle() } })) {
                 Group {
-                    titleRow("Mode", icon: "square.2.layers.3d") {
+                    titleRow(String(localized: "Mode"), icon: "square.2.layers.3d") {
                         BlendModePicker(mode: b.mode,
                                         preview: { m in
                                             // The hovered mode, shown in the viewer as a change not yet kept.
@@ -791,7 +799,7 @@ struct InspectorView: View {
                                         })
                         .frame(width: 150)
                     }
-                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Opacity", value: b.opacity, range: 0...100,
+                    ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Opacity"), value: b.opacity, range: 0...100,
                              format: { "\(Int($0.rounded()))%" }, onEditing: done,
                              onChange: { v in liveEffect(ids) { $0.blend?.opacity = v.rounded() } })
                 }
@@ -878,7 +886,7 @@ struct InspectorView: View {
                 for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].transform = nil }
             }
         }), collapsedByDefault: true, marked: !tf.isIdentity) {
-            ParamRow(icon: .symbol("arrow.up.left.and.arrow.down.right"), label: "Scale", value: tf.scale * 100,
+            ParamRow(icon: .symbol("arrow.up.left.and.arrow.down.right"), label: String(localized: "Scale"), value: tf.scale * 100,
                      // Whole numbers, so it fits beside the zoom button (a typed 128.4 is kept, shown as 128%).
                      range: 5...1000, logarithmic: true, step: 1, format: { "\(Int($0.rounded()))%" },
                      onEditing: { began in
@@ -891,8 +899,8 @@ struct InspectorView: View {
                          t.clampOffsets()
                      } },
                      inside: AnyView(RampButton(on: clips.allSatisfy { $0.transform?.zoom != nil },
-                                                help: clips.allSatisfy({ $0.transform?.zoom != nil }) ? "Remove the zoom"
-                                                    : "Zoom: move between the full frame and this scale over the clip") {
+                                                help: clips.allSatisfy({ $0.transform?.zoom != nil }) ? String(localized: "Remove the zoom")
+                                                    : String(localized: "Zoom: move between the full frame and this scale over the clip")) {
                          model.toggleZoom(clips.map(\.id))
                      }))
             // The first zooming clip's graph; with several picked, a change goes to each of them at the same points in
@@ -945,8 +953,8 @@ struct InspectorView: View {
                          t.x = t.clampedAxis(raw)
                      } },
                      inside: AnyView(RampButton(on: xOn,
-                                                help: xOn ? "Remove the X animation"
-                                                    : "Animate X: pan across the frame over the clip") {
+                                                help: xOn ? String(localized: "Remove the X animation")
+                                                    : String(localized: "Animate X: pan across the frame over the clip")) {
                          model.toggleAxisMove(.x, clips.map(\.id))
                      }))
             if let c = clips.first(where: { $0.transform?.xMove != nil }), let xMove = c.transform?.xMove {
@@ -996,8 +1004,8 @@ struct InspectorView: View {
                          t.y = t.clampedAxis(raw)
                      } },
                      inside: AnyView(RampButton(on: yOn,
-                                                help: yOn ? "Remove the Y animation"
-                                                    : "Animate Y: tilt across the frame over the clip") {
+                                                help: yOn ? String(localized: "Remove the Y animation")
+                                                    : String(localized: "Animate Y: tilt across the frame over the clip")) {
                          model.toggleAxisMove(.y, clips.map(\.id))
                      }))
             if let c = clips.first(where: { $0.transform?.yMove != nil }), let yMove = c.transform?.yMove {
@@ -1078,11 +1086,11 @@ struct InspectorView: View {
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Theme.textDim)
                 .frame(width: 18)
-            Text(label)
+            Text(String(localized: String.LocalizationValue(label)))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text)
                 .frame(width: 52, alignment: .leading)
-            MenuField(label: t?.kind.label ?? "None", height: 26) {
+            MenuField(label: t?.kind.label ?? String(localized: "None"), height: 26) {
                 Button("None") { model.setTransitions(into: ids) { $0 = nil } }
                 Divider()
                 ForEach(TransitionKind.allCases, id: \.self) { kind in
@@ -1103,7 +1111,7 @@ struct InspectorView: View {
         if let t {
             let span = model.project.transitionSpan(from: first.from, into: first.into)
             let actual = span.map { $0.end - $0.start } ?? 0
-            ParamRow(icon: .symbol("timer"), label: "Length", value: t.duration, range: 0.1...5,
+            ParamRow(icon: .symbol("timer"), label: String(localized: "Length"), value: t.duration, range: 0.1...5,
                      format: { String(format: "%.2fs", $0) },
                      onEditing: { began in
                          guard !began else { return }
@@ -1129,8 +1137,8 @@ struct InspectorView: View {
                     .padding(.leading, 26)
             }
             if cuts.count == 1, actual < t.duration - 0.01 {
-                Text(actual > 0 ? String(format: "Shortened to %.2fs: no more media beyond the cut.", actual)
-                                : "Needs media beyond the cut to blend; try Dip to Black.")
+                Text(actual > 0 ? String(format: String(localized: "Shortened to %.2fs: no more media beyond the cut."), actual)
+                                : String(localized: "Needs media beyond the cut to blend; try Dip to Black."))
                     .font(.system(size: 10))
                     .foregroundStyle(Theme.textFaint)
                     .padding(.leading, 26)
@@ -1147,7 +1155,7 @@ struct InspectorView: View {
             let ids = Set(clips.map(\.id))
             model.mutate { p in for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].fadeIn = 0; p.clips[i].fadeOut = 0 } }
         } : nil), collapsedByDefault: true, marked: first.fadeIn > 0 || first.fadeOut > 0) {
-            ParamRow(icon: .fadeIn, label: "Fade In",
+            ParamRow(icon: .fadeIn, label: String(localized: "Fade In"),
                      value: first.fadeIn, range: 0...maxFade, format: { String(format: "%.2fs", $0) },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in
@@ -1162,7 +1170,7 @@ struct InspectorView: View {
                              for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].fadeInCurve = curve }
                          }
                      }))
-            ParamRow(icon: .fadeOut, label: "Fade Out",
+            ParamRow(icon: .fadeOut, label: String(localized: "Fade Out"),
                      value: first.fadeOut, range: 0...maxFade, format: { String(format: "%.2fs", $0) },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in
@@ -1224,27 +1232,27 @@ struct InspectorView: View {
                                                     remove: { model.mutate { p in for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].grade = nil } } }),
                          accessory: AnyView(CaptionEye(on: !off, action: toggleOff))) {
             HStack(alignment: .top, spacing: 0) {
-                ColorWheel(title: "Shadows", point: grade.shadows, level: grade.shadowsLevel,
+                ColorWheel(title: String(localized: "Shadows"), point: grade.shadows, level: grade.shadowsLevel,
                            onChange: { pt in live { $0.shadows = pt } }, onLevel: { v in live { $0.shadowsLevel = v } }, onEnd: { model.commitLive() })
-                ColorWheel(title: "Midtones", point: grade.midtones, level: grade.midtonesLevel,
+                ColorWheel(title: String(localized: "Midtones"), point: grade.midtones, level: grade.midtonesLevel,
                            onChange: { pt in live { $0.midtones = pt } }, onLevel: { v in live { $0.midtonesLevel = v } }, onEnd: { model.commitLive() })
-                ColorWheel(title: "Highlights", point: grade.highlights, level: grade.highlightsLevel,
+                ColorWheel(title: String(localized: "Highlights"), point: grade.highlights, level: grade.highlightsLevel,
                            onChange: { pt in live { $0.highlights = pt } }, onLevel: { v in live { $0.highlightsLevel = v } }, onEnd: { model.commitLive() })
             }
             .padding(.vertical, 4)
-            ParamRow(icon: .symbol("sun.max"), label: "Exposure", value: grade.exposure, range: -2...2,
+            ParamRow(icon: .symbol("sun.max"), label: String(localized: "Exposure"), value: grade.exposure, range: -2...2,
                      format: { String(format: "%+.2f", $0) }, onEditing: done,
                      onChange: { v in live { $0.exposure = (v * 100).rounded() / 100 } })
-            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Contrast", value: grade.contrast, range: -50...50,
+            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Contrast"), value: grade.contrast, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.contrast = v.rounded() } })
-            ParamRow(icon: .symbol("drop"), label: "Saturate", value: grade.saturation, range: -100...100,
+            ParamRow(icon: .symbol("drop"), label: String(localized: "Saturate"), value: grade.saturation, range: -100...100,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.saturation = v.rounded() } })
-            ParamRow(icon: .symbol("thermometer.medium"), label: "Temp", value: grade.temperature, range: -50...50,
+            ParamRow(icon: .symbol("thermometer.medium"), label: String(localized: "Temp"), value: grade.temperature, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.temperature = v.rounded() } })
-            ParamRow(icon: .symbol("eyedropper"), label: "Tint", value: grade.tint, range: -50...50,
+            ParamRow(icon: .symbol("eyedropper"), label: String(localized: "Tint"), value: grade.tint, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.tint = v.rounded() } })
             HStack(spacing: 8) {
@@ -1259,7 +1267,7 @@ struct InspectorView: View {
                     Button("None") { once { $0.look = nil; $0.lookIsLog = nil } }
                     Divider()
                     ForEach(BuiltInLook.all, id: \.name) { item in
-                        Button(item.name) { once { $0.look = item.name; $0.lookIsLog = nil } }
+                        Button(String(localized: String.LocalizationValue(item.name))) { once { $0.look = item.name; $0.lookIsLog = nil } }
                     }
                     Divider()
                     // A .cube loaded onto Apple Log footage is most likely made for Log.
@@ -1270,13 +1278,13 @@ struct InspectorView: View {
             }
             .frame(height: 28)
             if grade.look != nil {
-                ParamRow(icon: .symbol("circle.dotted"), label: "Intensity", value: grade.lookIntensity * 100, range: 0...100,
+                ParamRow(icon: .symbol("circle.dotted"), label: String(localized: "Intensity"), value: grade.lookIntensity * 100, range: 0...100,
                          format: { "\(Int($0.rounded()))%" }, onEditing: done,
                          onChange: { v in live { $0.lookIntensity = v.rounded() / 100 } })
             }
             // Apple Log with a .cube look: whether the look gets the Log image or one already in Rec.709.
             if grade.hasCubeLook, clips.allSatisfy({ c in c.assetID.flatMap { model.media.runtimes[$0] }?.sourceColor.isLog == true }) {
-                titleRow("Look expects", icon: "arrow.right.to.line") {
+                titleRow(String(localized: "Look expects"), icon: "arrow.right.to.line") {
                     Segments(options: ["Rec.709", "Log"], selected: grade.lookIsLog == true ? 1 : 0) { i in once { $0.lookIsLog = i == 1 ? true : nil } }
                         .frame(width: 150)
                 }
@@ -1287,10 +1295,10 @@ struct InspectorView: View {
     private func chooseCube() -> String? {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "cube") ?? .data]
-        panel.prompt = "Load"
+        panel.prompt = String(localized: "Load")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         guard GradeBaker.cubeFile(url.path) != nil else {
-            model.importError = "“\(url.lastPathComponent)” isn't a 3D .cube LUT this app can read."
+            model.importError = String(localized: "“\(url.lastPathComponent)” isn't a 3D .cube LUT this app can read.")
             return nil
         }
         return url.path
@@ -1305,22 +1313,22 @@ struct InspectorView: View {
         InspectorSection("Text", menu: sectionMenu(.text, source: c)) {
             TitleTextBox(text: Binding(get: { c.text.string }, set: { s in update { $0.string = s } }))
             // Rows like the rest of the Inspector: icon, name, then the control on the right.
-            titleRow("Font", icon: "textformat") {
+            titleRow(String(localized: "Font"), icon: "textformat") {
                 FontPicker(selection: c.text.fontName) { family in update { $0.fontName = family } }
                     .frame(width: 150)
             }
-            titleRow("Weight", icon: "bold") {
-                Segments(options: ["Regular", "Bold"], selected: c.text.bold ? 1 : 0) { i in
+            titleRow(String(localized: "Weight"), icon: "bold") {
+                Segments(options: [String(localized: "Regular"), String(localized: "Bold")], selected: c.text.bold ? 1 : 0) { i in
                     model.mutate { p in if let j = p.index(of: c.id) { p.clips[j].text.bold = i == 1 } }
                 }
                 .frame(width: 150)
             }
-            ParamRow(icon: .symbol("textformat.size"), label: "Size", value: c.text.size, range: 12...600, logarithmic: true,
+            ParamRow(icon: .symbol("textformat.size"), label: String(localized: "Size"), value: c.text.size, range: 12...600, logarithmic: true,
                      format: { "\(Int($0.rounded()))" },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in update { $0.size = v.rounded() } })
             // To a tenth of a percent; ↑/↓ go by half a percent, Shift by five.
-            ParamRow(icon: .symbol("arrow.left.and.right.text.vertical"), label: "Tracking", value: c.text.tracking ?? 0, range: -50...100, step: 0.5,
+            ParamRow(icon: .symbol("arrow.left.and.right.text.vertical"), label: String(localized: "Tracking"), value: c.text.tracking ?? 0, range: -50...100, step: 0.5,
                      format: { v in
                          let r = (v * 10).rounded() / 10
                          return r == r.rounded() ? "\(Int(r))%" : String(format: "%.1f%%", r)
@@ -1330,7 +1338,7 @@ struct InspectorView: View {
                          let r = (v * 10).rounded() / 10
                          update { $0.tracking = r == 0 ? nil : r }
                      })
-            titleColorRow("Color", icon: "paintpalette", color: c.text.color, dim: false) { color in update { $0.color = color } }
+            titleColorRow(String(localized: "color.control", defaultValue: "Color"), icon: "paintpalette", color: c.text.color, dim: false) { color in update { $0.color = color } }
         }
         textOutlineSection(c, update: update)
         textShadowSection(c, update: update)
@@ -1360,8 +1368,8 @@ struct InspectorView: View {
                                  }
                              }
                          })) {
-            titleColorRow("Color", icon: "paintpalette", color: o.color, dim: !o.on) { col in set { $0.color = col } }
-            ParamRow(icon: .symbol("lineweight"), label: "Width", value: o.width, range: 1...40,
+            titleColorRow(String(localized: "color.control", defaultValue: "Color"), icon: "paintpalette", color: o.color, dim: !o.on) { col in set { $0.color = col } }
+            ParamRow(icon: .symbol("lineweight"), label: String(localized: "Width"), value: o.width, range: 1...40,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in set { $0.width = v.rounded() } })
                 .opacity(o.on ? 1 : 0.5)
@@ -1399,17 +1407,17 @@ struct InspectorView: View {
     private func shadowRows(_ sh: TextShadow, done: @escaping (Bool) -> Void,
                             set: @escaping (@escaping (inout TextShadow) -> Void) -> Void) -> some View {
         Group {
-            titleColorRow("Color", icon: "paintpalette", color: sh.color, dim: !sh.on) { col in set { $0.color = col } }
-            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Opacity", value: sh.opacity * 100, range: 0...100,
+            titleColorRow(String(localized: "color.control", defaultValue: "Color"), icon: "paintpalette", color: sh.color, dim: !sh.on) { col in set { $0.color = col } }
+            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Opacity"), value: sh.opacity * 100, range: 0...100,
                      format: { "\(Int($0.rounded()))%" }, onEditing: done,
                      onChange: { v in set { $0.opacity = v.rounded() / 100 } })
-            ParamRow(icon: .symbol("aqi.medium"), label: "Blur", value: sh.blur, range: 0...60,
+            ParamRow(icon: .symbol("aqi.medium"), label: String(localized: "Blur"), value: sh.blur, range: 0...60,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in set { $0.blur = v.rounded() } })
-            ParamRow(icon: .symbol("arrow.down"), label: "Distance", value: sh.distance, range: 0...60,
+            ParamRow(icon: .symbol("arrow.down"), label: String(localized: "Distance"), value: sh.distance, range: 0...60,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in set { $0.distance = v.rounded() } })
-            ParamRow(icon: .symbol("angle"), label: "Angle", value: sh.angle ?? 180, range: 0...360,
+            ParamRow(icon: .symbol("angle"), label: String(localized: "Angle"), value: sh.angle ?? 180, range: 0...360,
                      format: { "\(Int($0.rounded()))°" }, onEditing: done,
                      onChange: { v in set { $0.angle = v.rounded() == 180 ? nil : v.rounded() } })
                 .help("Which way the shadow falls: 0° up, 90° right, 180° down")
@@ -1580,8 +1588,8 @@ private struct InspectorSection<Content: View>: View {
         self.accessory = accessory
         self.status = status
         self.content = content()
-        key = "inspector.collapsed.\(title)"
-        _collapsed = State(initialValue: UserDefaults.standard.object(forKey: "inspector.collapsed.\(title)") as? Bool ?? collapsedByDefault)
+        key = InspectorSectionState.key(title)
+        _collapsed = State(initialValue: UserDefaults.standard.object(forKey: key) as? Bool ?? collapsedByDefault)
     }
 
     var body: some View {
@@ -1593,7 +1601,7 @@ private struct InspectorSection<Content: View>: View {
                             .font(.system(size: 7.5, weight: .bold))
                             .rotationEffect(.degrees(collapsed ? 0 : 90))
                             .frame(width: 8)
-                        Text(title.uppercased())
+                        Text(String(localized: String.LocalizationValue(title)).uppercased())
                             .font(Theme.label())
                             .kerning(1.6)
                             // Always whole, however much the eye and the rest of the row take.
@@ -1618,7 +1626,7 @@ private struct InspectorSection<Content: View>: View {
                 }
                 if let menu, !menu.isEmpty {
                     if accessory == nil { Spacer(minLength: 0) }
-                    SectionActions(title: title, menu: menu)
+                    SectionActions(title: String(localized: String.LocalizationValue(title)), menu: menu)
                         // Reserve both positions even while hidden.
                         .opacity(inside ? 1 : 0)
                         .allowsHitTesting(inside)
@@ -2497,7 +2505,7 @@ private struct FontPicker: View {
     var body: some View {
         Button { open = true } label: {
             HStack(spacing: 8) {
-                Text(selection.isEmpty ? "System" : selection)
+                Text(selection.isEmpty ? String(localized: "System") : selection)
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
@@ -2535,7 +2543,7 @@ private struct FontList: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         let all = [""] + Self.families
         guard !q.isEmpty else { return all }
-        return all.filter { ($0.isEmpty ? "System" : $0).localizedCaseInsensitiveContains(q) }
+        return all.filter { ($0.isEmpty ? String(localized: "System") : $0).localizedCaseInsensitiveContains(q) }
     }
 
     var body: some View {
@@ -2582,7 +2590,7 @@ private struct FontRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(family.isEmpty ? "System" : family)
+                Text(family.isEmpty ? String(localized: "System") : family)
                     .font(family.isEmpty ? .system(size: 14) : .custom(family, size: 14))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
@@ -2845,7 +2853,7 @@ private struct RampButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help ?? (on ? "Remove the speed ramp" : "Speed ramp: ease into and out of the speed"))
+        .help(help ?? (on ? String(localized: "Remove the speed ramp") : String(localized: "Speed ramp: ease into and out of the speed")))
     }
 }
 
@@ -3119,8 +3127,8 @@ private struct SpeedRampGraph: View {
 
     /// In, In/Out.
     private func modes(_ s: Shape) -> some View {
-        ShapeLabels(options: [(Mode.rampIn, "In", "Ease from one speed into another"),
-                              (.inOut, "In/Out", "Ease into the speed and back out")],
+        ShapeLabels(options: [(Mode.rampIn, String(localized: "In"), String(localized: "Ease from one speed into another")),
+                              (.inOut, String(localized: "In/Out"), String(localized: "Ease into the speed and back out"))],
                     picked: mode(s)) { pick($0, from: s) }
     }
 
@@ -3428,7 +3436,7 @@ private struct ZoomGraph: View {
                 modes(z)
                 Spacer(minLength: 2)
                 HStack(spacing: 3) {
-                    Text(z.mode == .zoomOut ? "To" : "From")
+                    Text(z.mode == .zoomOut ? String(localized: "To") : String(localized: "From"))
                         .font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(Theme.textFaint)
                     TextField("", text: $fromText)
@@ -3481,9 +3489,9 @@ private struct ZoomGraph: View {
 
     /// In, In/Out, Out.
     private func modes(_ z: ZoomMove) -> some View {
-        ShapeLabels(options: [(ZoomMove.Mode.zoomIn, "In", "Zoom in"),
-                              (.inOut, "In/Out", "Zoom in, hold, and back out"),
-                              (.zoomOut, "Out", "Zoom out")],
+        ShapeLabels(options: [(ZoomMove.Mode.zoomIn, String(localized: "In"), String(localized: "Zoom in")),
+                              (.inOut, String(localized: "In/Out"), String(localized: "Zoom in, hold, and back out")),
+                              (.zoomOut, String(localized: "Out"), String(localized: "Zoom out"))],
                     picked: z.mode) { pick($0) }
     }
 
@@ -3503,7 +3511,7 @@ private struct ZoomGraph: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(smooth ? "Smooth: eases into and out of each move" : "Linear: moves at an even pace")
+                .help(smooth ? String(localized: "Smooth: eases into and out of each move") : String(localized: "Linear: moves at an even pace"))
             }
         }
         .padding(1.5)
@@ -3748,9 +3756,9 @@ private struct AxisGraph: View {
             .frame(height: Self.height)
             // Bottom bar: In / In-Out / Out on the left, exact From/To readout in the middle, Smooth / Linear on the right.
             HStack(spacing: 4) {
-                ShapeLabels(options: [(ZoomMove.Mode.zoomIn, "In", "Move from start to target"),
-                                      (.inOut, "In/Out", "Move to target, hold, and back"),
-                                      (.zoomOut, "Out", "Move from target back to start")],
+                ShapeLabels(options: [(ZoomMove.Mode.zoomIn, String(localized: "In"), String(localized: "Move from start to target")),
+                                      (.inOut, String(localized: "In/Out"), String(localized: "Move to target, hold, and back")),
+                                      (.zoomOut, String(localized: "Out"), String(localized: "Move from target back to start"))],
                             picked: m.mode) { nextMode in
                     guard nextMode != m.mode else { return }
                     var d = AxisMove.starter(nextMode, from: m.from, length: length)
@@ -3759,7 +3767,7 @@ private struct AxisGraph: View {
                 }
                 Spacer(minLength: 2)
                 HStack(spacing: 3) {
-                    Text(m.mode == .zoomOut ? "To" : "From")
+                    Text(m.mode == .zoomOut ? String(localized: "To") : String(localized: "From"))
                         .font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(Theme.textFaint)
                     TextField("", text: $fromText)
@@ -3808,7 +3816,7 @@ private struct AxisGraph: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help(smooth ? "Smooth: eases into and out of each move" : "Linear: moves at an even pace")
+                        .help(smooth ? String(localized: "Smooth: eases into and out of each move") : String(localized: "Linear: moves at an even pace"))
                     }
                 }
                 .padding(1.5)
@@ -3966,7 +3974,7 @@ private struct CaptionEye: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(on ? "Hide" : "Show")
+        .help(on ? String(localized: "Hide") : String(localized: "Show"))
     }
 }
 

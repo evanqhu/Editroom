@@ -46,8 +46,8 @@ struct ColorGrade: Codable, Hashable {
     }
 
     var lookLabel: String {
-        guard let look else { return "None" }
-        if BuiltInLook.named(look) != nil { return look }
+        guard let look else { return String(localized: "None") }
+        if BuiltInLook.named(look) != nil { return String(localized: String.LocalizationValue(look)) }
         return URL(fileURLWithPath: look).deletingPathExtension().lastPathComponent
     }
 }

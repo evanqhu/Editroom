@@ -92,9 +92,9 @@ struct LibraryView: View {
                     ProgressView().controlSize(.small).scaleEffect(0.6).frame(width: 14, height: 14)
                 }
                 Spacer()
-                AddButton(model: model, symbol: "textformat", payload: .text, help: "Text: click to add at the playhead, or drag to the timeline")
-                AddButton(model: model, symbol: "solid", payload: .solid, help: "Solid: click to add at the playhead, or drag to the timeline")
-                IconButton(symbol: "square.and.arrow.down", size: 26, help: "Import Media (⌘I)") { model.showImportPanel() }
+                AddButton(model: model, symbol: "textformat", payload: .text, help: String(localized: "Text: click to add at the playhead, or drag to the timeline"))
+                AddButton(model: model, symbol: "solid", payload: .solid, help: String(localized: "Solid: click to add at the playhead, or drag to the timeline"))
+                IconButton(symbol: "square.and.arrow.down", size: 26, help: String(localized: "Import Media (⌘I)")) { model.showImportPanel() }
             }
             .padding(.leading, 16)
             .padding(.trailing, 12)
@@ -118,7 +118,7 @@ struct LibraryView: View {
                         if let missingRoot {
                             MissingFolder(model: model, folder: missingRoot)
                         }
-                        SearchField(text: $search, prompt: folder == nil ? "Search" : "Search folder")
+                        SearchField(text: $search, prompt: folder == nil ? String(localized: "Search") : String(localized: "Search folder"))
                         let order = folders.map(MediaPick.folder) + shown.map { MediaPick.asset($0.id) }
                             + (folder == nil && !searching ? model.incomingFiles.map(MediaPick.incoming) : [])
                         let pickedCount = model.mediaSelection.count + model.folderSelection.count + model.incomingSelection.count
@@ -172,7 +172,7 @@ struct LibraryView: View {
                             }
                         }
                         if shown.isEmpty && folders.isEmpty && (model.incomingFiles.isEmpty || searching) {
-                            Text(search.contains("\"") || search.contains("“") ? "Nothing says \(search)" : "No media matches “\(search)”")
+                            Text(search.contains("\"") || search.contains("“") ? String(localized: "Nothing says \(search)") : String(localized: "No media matches “\(search)”"))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(Theme.textFaint)
                                 .frame(maxWidth: .infinity)
@@ -255,7 +255,7 @@ extension LibraryView {
 
 private struct SearchField: View {
     @Binding var text: String
-    var prompt = "Search"
+    var prompt = String(localized: "Search")
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -265,7 +265,7 @@ private struct SearchField: View {
             Image(systemName: saying ? "text.bubble" : "magnifyingglass")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(saying ? Theme.text : Theme.textFaint)
-                .help(saying ? "Searching what's said in your clips" : "")
+                .help(saying ? String(localized: "Searching what's said in your clips") : "")
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11.5))
@@ -430,7 +430,7 @@ private struct AssetActions: ViewModifier {
                 if !offline {
                     // Normally automatic (when Editroom comes back to the front); this is for being sure.
                     let ids = picked && pickedCount > 1 ? model.mediaSelection : [asset.id]
-                    Button(ids.count > 1 ? "Reload \(ids.count) Items from Disk" : "Reload from Disk") {
+                    Button(ids.count > 1 ? String(localized: "Reload \(ids.count) Items from Disk") : String(localized: "Reload from Disk")) {
                         Task { await model.reloadMedia(ids) }
                     }
                 }
@@ -469,8 +469,8 @@ private struct AssetRow: View {
     private var detail: String {
         switch asset.kind {
         case .video: Timecode.short(asset.duration)
-        case .audio: Timecode.short(asset.duration) + "  ·  Audio"
-        case .image: "Photo"
+        case .audio: Timecode.short(asset.duration) + String(localized: "  ·  Audio")
+        case .image: String(localized: "Photo")
         }
     }
 
@@ -480,7 +480,7 @@ private struct AssetRow: View {
         if asset.kind != .image { parts.append(Timecode.short(asset.duration)) }
         if asset.width > 0 { parts.append("\(asset.width)×\(asset.height)") }
         if asset.kind == .video, asset.fps > 0 { parts.append(String(format: "%g fps", (asset.fps * 100).rounded() / 100)) }
-        if asset.kind == .audio { parts.append("Audio") }
+        if asset.kind == .audio { parts.append(String(localized: "Audio")) }
         return parts.joined(separator: " · ")
     }
 
@@ -523,7 +523,7 @@ enum MediaLayout: String, CaseIterable, Identifiable {
     case thumbnails, list
     static let key = "mediaLayout"
     var id: String { rawValue }
-    var name: String { self == .list ? "List" : "Thumbnails" }
+    var name: String { self == .list ? String(localized: "List") : String(localized: "Thumbnails") }
 }
 
 /// A Media item as a larger picture, its name underneath: the Thumbnails layout.
@@ -640,8 +640,8 @@ private struct FolderActions: ViewModifier {
                     Button("Delete Folder") { model.removeFolder(folder) }
                 }
             }
-            .help(missing ? "\(tree.name(folder)) can't be found. Right-click to locate it."
-                  : "\(tree.name(folder)) · \(tree.count(under: folder)) item\(tree.count(under: folder) == 1 ? "" : "s"). Double-click to open; it follows the folder on your Mac.")
+            .help(missing ? String(localized: "\(tree.name(folder)) can't be found. Right-click to locate it.")
+                  : String(localized: "\(tree.name(folder)) · \(tree.count(under: folder)) item\(tree.count(under: folder) == 1 ? "" : "s"). Double-click to open; it follows the folder on your Mac."))
     }
 
     private func open() {
@@ -739,7 +739,7 @@ private struct FolderRow: View {
                     .foregroundStyle(hovering || picked ? Theme.text : Theme.textDim)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(missing ? "Missing" : "\(n) item\(n == 1 ? "" : "s")")
+                Text(missing ? String(localized: "Missing") : String(localized: "\(n) item\(n == 1 ? "" : "s")"))
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.textFaint)
             }
@@ -783,7 +783,7 @@ private struct MediaTitle: View {
             .padding(.leading, -6)
             .onHover { hoveringBack = $0 }
             .animation(.easeOut(duration: 0.12), value: hoveringBack)
-            .help(up.map { "Back to \(tree.name($0))" } ?? "Back to Media")
+            .help(up.map { String(localized: "Back to \(tree.name($0))") } ?? String(localized: "Back to Media"))
             Text(tree.name(folder).uppercased())
                 .font(Theme.label())
                 .kerning(1.6)
@@ -907,7 +907,7 @@ private struct IncomingActions: ViewModifier {
     func body(content: Content) -> some View {
         content.contextMenu {
             let ids = model.incomingSelection.contains(id) ? model.incomingSelection : [id]
-            Button(ids.count > 1 ? "Cancel \(ids.count) Imports" : "Cancel Import") { model.cancelIncoming(ids) }
+            Button(ids.count > 1 ? String(localized: "Cancel \(ids.count) Imports") : String(localized: "Cancel Import")) { model.cancelIncoming(ids) }
         }
     }
 }

@@ -110,10 +110,10 @@ enum FadeCurve: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .linear: return "Linear"
-        case .easeIn: return "Exponential"
-        case .easeOut: return "Logarithmic"
-        case .smooth: return "S-Curve"
+        case .linear: return String(localized: "Linear")
+        case .easeIn: return String(localized: "Exponential")
+        case .easeOut: return String(localized: "Logarithmic")
+        case .smooth: return String(localized: "S-Curve")
         }
     }
 
@@ -270,9 +270,9 @@ enum TransitionKind: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .dissolve: return "Dissolve"
-        case .dipToBlack: return "Dip to Black"
-        case .wipe: return "Wipe"
+        case .dissolve: return String(localized: "Dissolve")
+        case .dipToBlack: return String(localized: "Dip to Black")
+        case .wipe: return String(localized: "Wipe")
         }
     }
 }
@@ -338,7 +338,7 @@ struct ClipMask: Codable, Hashable {
 struct HueSaturation: Codable, Hashable {
     enum Range: String, Codable, CaseIterable, CodingKeyRepresentable {
         case master, reds, yellows, greens, cyans, blues, magentas
-        var label: String { rawValue.capitalized }
+        var label: String { String(localized: String.LocalizationValue(rawValue.capitalized)) }
         /// The middle of the range on the colour wheel, in degrees (nil for Master: every colour).
         var hue: Double? {
             switch self {
@@ -431,24 +431,24 @@ enum BlendMode: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .normal: "Normal"
-        case .darken: "Darken"
-        case .multiply: "Multiply"
-        case .colorBurn: "Color Burn"
-        case .linearBurn: "Linear Burn"
-        case .lighten: "Lighten"
-        case .screen: "Screen"
-        case .colorDodge: "Color Dodge"
-        case .add: "Add"
-        case .overlay: "Overlay"
-        case .softLight: "Soft Light"
-        case .hardLight: "Hard Light"
-        case .difference: "Difference"
-        case .exclusion: "Exclusion"
-        case .hue: "Hue"
-        case .saturation: "Saturation"
-        case .color: "Color"
-        case .luminosity: "Luminosity"
+        case .normal: String(localized: "blend.normal", defaultValue: "Normal")
+        case .darken: String(localized: "blend.darken", defaultValue: "Darken")
+        case .multiply: String(localized: "blend.multiply", defaultValue: "Multiply")
+        case .colorBurn: String(localized: "blend.colorBurn", defaultValue: "Color Burn")
+        case .linearBurn: String(localized: "blend.linearBurn", defaultValue: "Linear Burn")
+        case .lighten: String(localized: "blend.lighten", defaultValue: "Lighten")
+        case .screen: String(localized: "blend.screen", defaultValue: "Screen")
+        case .colorDodge: String(localized: "blend.colorDodge", defaultValue: "Color Dodge")
+        case .add: String(localized: "blend.add", defaultValue: "Add")
+        case .overlay: String(localized: "blend.overlay", defaultValue: "Overlay")
+        case .softLight: String(localized: "blend.softLight", defaultValue: "Soft Light")
+        case .hardLight: String(localized: "blend.hardLight", defaultValue: "Hard Light")
+        case .difference: String(localized: "blend.difference", defaultValue: "Difference")
+        case .exclusion: String(localized: "blend.exclusion", defaultValue: "Exclusion")
+        case .hue: String(localized: "blend.hue", defaultValue: "Hue")
+        case .saturation: String(localized: "blend.saturation", defaultValue: "Saturation")
+        case .color: String(localized: "blend.color", defaultValue: "Color")
+        case .luminosity: String(localized: "blend.luminosity", defaultValue: "Luminosity")
         }
     }
 
