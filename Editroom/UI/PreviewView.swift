@@ -381,71 +381,73 @@ struct TransportBar: View {
     var body: some View {
         let fps = model.project.fps
         ZStack {
-            HStack(alignment: .center, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    LiveTimecodeField(clock: clock, fps: fps) { model.seek(to: $0) }
-                    Text("/ " + Timecode.string(model.project.duration, fps: fps))
-                        .font(Theme.mono(11.5, .regular))
-                        .foregroundStyle(Theme.textFaint)
-                }
-                Spacer()
-                IconButton(symbol: "repeat", active: model.loop, size: 28, help: String(localized: "Loop Playback (L)")) { model.loop.toggle() }
-                // Output level, left and right.
-                HStack(spacing: 2) {
-                    LevelMeter(meters: meters, side: .left).frame(width: 4)
-                    LevelMeter(meters: meters, side: .right).frame(width: 4)
-                }
-                .frame(height: 24)
-                .padding(.horizontal, 4)
-                .help("Output level, left and right")
-                Menu {
-                    ForEach(Self.zooms, id: \.0) { item in
-                        Button(item.0) { zoom = item.1 }
+            VStack(spacing: 0) {
+                HStack(alignment: .center, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        LiveTimecodeField(clock: clock, fps: fps) { model.seek(to: $0) }
+                        Text("/ " + Timecode.string(model.project.duration, fps: fps))
+                            .font(Theme.mono(11.5, .regular))
+                            .foregroundStyle(Theme.textFaint)
                     }
-                } label: {
-                    transportMenuLabel(Self.zooms.first { $0.1 == zoom }?.0 ?? String(localized: "Fit"))
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("Viewer zoom")
-                IconButton(symbol: model.viewerOnly ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                           size: 28, help: model.viewerOnly ? String(localized: "Exit Full Screen (F or Esc)") : String(localized: "Full Screen Viewer (F)")) {
-                    model.toggleViewerFullScreen()
-                }
-            }
-            HStack(alignment: .center, spacing: 4) {
-                IconButton(symbol: "backward.end.fill", size: 32, help: String(localized: "Previous Edit (↑ or ⇧←)")) { model.jumpToEdit(forward: false) }
-                IconButton(symbol: "backward.frame.fill", size: 32, help: String(localized: "Back One Frame (←)")) { model.step(frames: -1) }
-                PlayButton(playing: model.isPlaying) { model.togglePlay() }
-                    .padding(.horizontal, 10)
-                Menu {
-                    Picker("Preview playback speed", selection: Binding(
-                        get: { model.previewPlaybackRate },
-                        set: { model.setPreviewPlaybackRate($0) }
-                    )) {
-                        ForEach(EditorModel.previewPlaybackRates, id: \.self) { rate in
-                            Text(Self.rateLabel(rate)).tag(rate)
+                    Spacer()
+                    IconButton(symbol: "repeat", active: model.loop, size: 28, help: String(localized: "Loop Playback (L)")) { model.loop.toggle() }
+                    // Output level, left and right.
+                    HStack(spacing: 2) {
+                        LevelMeter(meters: meters, side: .left).frame(width: 4)
+                        LevelMeter(meters: meters, side: .right).frame(width: 4)
+                    }
+                    .frame(height: 24)
+                    .padding(.horizontal, 4)
+                    .help("Output level, left and right")
+                    Menu {
+                        ForEach(Self.zooms, id: \.0) { item in
+                            Button(item.0) { zoom = item.1 }
                         }
+                    } label: {
+                        transportMenuLabel(Self.zooms.first { $0.1 == zoom }?.0 ?? String(localized: "Fit"))
                     }
-                    .pickerStyle(.inline)
-                } label: {
-                    transportMenuLabel(Self.rateLabel(model.previewPlaybackRate))
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Viewer zoom")
+                    IconButton(symbol: model.viewerOnly ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                               size: 28, help: model.viewerOnly ? String(localized: "Exit Full Screen (F or Esc)") : String(localized: "Full Screen Viewer (F)")) {
+                        model.toggleViewerFullScreen()
+                    }
                 }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .accessibilityLabel(Text("Preview playback speed"))
-                .accessibilityValue(Text(Self.rateLabel(model.previewPlaybackRate)))
-                .help("Preview playback speed")
-                IconButton(symbol: "forward.frame.fill", size: 32, help: String(localized: "Forward One Frame (→)")) { model.step(frames: 1) }
-                IconButton(symbol: "forward.end.fill", size: 32, help: String(localized: "Next Edit (↓ or ⇧→)")) { model.jumpToEdit(forward: true) }
+                HStack(alignment: .center, spacing: 4) {
+                    IconButton(symbol: "backward.end.fill", size: 32, help: String(localized: "Previous Edit (↑ or ⇧←)")) { model.jumpToEdit(forward: false) }
+                    IconButton(symbol: "backward.frame.fill", size: 32, help: String(localized: "Back One Frame (←)")) { model.step(frames: -1) }
+                    PlayButton(playing: model.isPlaying) { model.togglePlay() }
+                        .padding(.horizontal, 10)
+                    Menu {
+                        Picker("Preview playback speed", selection: Binding(
+                            get: { model.previewPlaybackRate },
+                            set: { model.setPreviewPlaybackRate($0) }
+                        )) {
+                            ForEach(EditorModel.previewPlaybackRates, id: \.self) { rate in
+                                Text(Self.rateLabel(rate)).tag(rate)
+                            }
+                        }
+                        .pickerStyle(.inline)
+                    } label: {
+                        transportMenuLabel(Self.rateLabel(model.previewPlaybackRate))
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .accessibilityLabel(Text("Preview playback speed"))
+                    .accessibilityValue(Text(Self.rateLabel(model.previewPlaybackRate)))
+                    .help("Preview playback speed")
+                    IconButton(symbol: "forward.frame.fill", size: 32, help: String(localized: "Forward One Frame (→)")) { model.step(frames: 1) }
+                    IconButton(symbol: "forward.end.fill", size: 32, help: String(localized: "Next Edit (↓ or ⇧→)")) { model.jumpToEdit(forward: true) }
+                }
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 76)
+        .frame(height: 88)
     }
 
     private static func rateLabel(_ rate: Float) -> String {
