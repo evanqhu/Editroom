@@ -403,16 +403,7 @@ struct TransportBar: View {
                         Button(item.0) { zoom = item.1 }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(Self.zooms.first { $0.1 == zoom }?.0 ?? String(localized: "Fit"))
-                            .font(.system(size: 11.5, weight: .medium))
-                        Image(systemName: "chevron.down").font(.system(size: 7.5, weight: .bold))
-                    }
-                    .foregroundStyle(Theme.textDim)
-                    .padding(.horizontal, 8)
-                    .frame(height: 24)
-                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.field))
-                    .contentShape(Rectangle())
+                    transportMenuLabel(Self.zooms.first { $0.1 == zoom }?.0 ?? String(localized: "Fit"))
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)
@@ -429,12 +420,48 @@ struct TransportBar: View {
                 IconButton(symbol: "backward.frame.fill", size: 32, help: String(localized: "Back One Frame (←)")) { model.step(frames: -1) }
                 PlayButton(playing: model.isPlaying) { model.togglePlay() }
                     .padding(.horizontal, 10)
+                Menu {
+                    Picker("Preview playback speed", selection: Binding(
+                        get: { model.previewPlaybackRate },
+                        set: { model.setPreviewPlaybackRate($0) }
+                    )) {
+                        ForEach(EditorModel.previewPlaybackRates, id: \.self) { rate in
+                            Text(Self.rateLabel(rate)).tag(rate)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    transportMenuLabel(Self.rateLabel(model.previewPlaybackRate))
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel(Text("Preview playback speed"))
+                .accessibilityValue(Text(Self.rateLabel(model.previewPlaybackRate)))
+                .help("Preview playback speed")
                 IconButton(symbol: "forward.frame.fill", size: 32, help: String(localized: "Forward One Frame (→)")) { model.step(frames: 1) }
                 IconButton(symbol: "forward.end.fill", size: 32, help: String(localized: "Next Edit (↓ or ⇧→)")) { model.jumpToEdit(forward: true) }
             }
         }
         .padding(.horizontal, 16)
         .frame(height: 76)
+    }
+
+    private static func rateLabel(_ rate: Float) -> String {
+        rate.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+
+    private func transportMenuLabel(_ title: String) -> some View {
+        HStack(spacing: 4) {
+            Text(title).font(.system(size: 11.5, weight: .medium))
+            Image(systemName: "chevron.down").font(.system(size: 7.5, weight: .bold))
+        }
+        .foregroundStyle(Theme.textDim)
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.field))
+        .contentShape(Rectangle())
     }
 }
 
