@@ -168,6 +168,8 @@ final class EditorModel: ObservableObject {
             if isPlaying { PlaybackGate.beginPlayback() } else { PlaybackGate.endPlayback() }
         }
     }
+    static let previewPlaybackRates: [Float] = [0.5, 1, 1.25, 1.5, 2, 4]
+    @Published private(set) var previewPlaybackRate: Float = 1
     @Published private(set) var fileURL: URL?
     @Published private(set) var isDirty = false
     @Published var showExport = false
@@ -1297,6 +1299,20 @@ final class EditorModel: ObservableObject {
 
     func togglePlay() {
         isPlaying ? pause() : play()
+    }
+
+    func setPreviewPlaybackRate(_ rate: Float) {
+        guard Self.previewPlaybackRates.contains(rate), previewPlaybackRate != rate else { return }
+        previewPlaybackRate = rate
+        guard isPlaying, !startOnTick else {
+            engine.setPlaybackRate(rate)
+            return
+        }
+
+        playhead = engine.currentTime
+        engine.pause()
+        engine.setPlaybackRate(rate)
+        engine.play(from: playhead)
     }
 
     /// Shows the frame at a time without moving the playhead; nil goes back to the playhead's frame.
