@@ -97,6 +97,10 @@ struct PreviewSurfaceView: NSViewRepresentable {
 }
 
 struct PreviewView: View {
+    /// Minimum width for the transport bar (timecode, playback controls, and all viewer tools) to fit on one row
+    /// with compressed spacing even at the widest speed (`1.25×`) and zoom (`200%`) labels.
+    static let minWidth: CGFloat = 716
+
     @ObservedObject var model: EditorModel
     @ObservedObject var source: SourcePreviewState
     @State private var moveStart: (x: Double, y: Double)?
@@ -156,6 +160,7 @@ struct PreviewView: View {
             // The bar takes the whole space under the picture, so its controls sit in the middle of it.
             TransportBar(model: model, clock: model.clock, meters: model.meters, zoom: $zoom)
         }
+        .frame(minWidth: Self.minWidth)
         .background(model.viewerOnly ? Color.black : Theme.bg)
     }
 
@@ -382,24 +387,65 @@ struct TransportBar: View {
     @ObservedObject private var themes = ThemeStore.shared
     let meters: MeterState
     @Binding var zoom: Double?
-    /// Narrower, the Video Scopes button would run into the playback buttons (it's in the View menu too).
-    @State private var roomy = true
+    /// Current bar width, used to smoothly tighten spacing as the preview narrows while keeping every control visible.
+    @State private var barWidth: CGFloat = 1000
 
     private static let zooms: [(String, Double?)] = [("Fit", nil), ("25%", 0.25), ("50%", 0.5), ("100%", 1), ("200%", 2)]
 
     var body: some View {
         let fps = model.project.fps
-        ZStack {
-            HStack(alignment: .center, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    LiveTimecodeField(clock: clock, fps: fps) { model.seek(to: $0) }
-                    Text("/ " + Timecode.string(model.project.duration, fps: fps))
-                        .font(Theme.mono(11.5, .regular))
-                        .foregroundStyle(Theme.textFaint)
+        // 0 at minimum width (tightest spacing) -> 1 at roomy width (default spacing).
+        let t = min(max((barWidth - PreviewView.minWidth) / 80, 0), 1)
+        let horizontalPadding = 12 + 4 * t
+        let leadingSpacing = 6 + 4 * t
+        let centerSpacing = 2 + 2 * t
+        let playPadding = 4 + 6 * t
+        let trailingSpacing = 4 + 6 * t
+        let groupSpacing = 8 + 4 * t
+
+        TransportBarLayout(spacing: groupSpacing) {
+            HStack(alignment: .firstTextBaseline, spacing: leadingSpacing) {
+                LiveTimecodeField(clock: clock, fps: fps) { model.seek(to: $0) }
+                Text("/ " + Timecode.string(model.project.duration, fps: fps))
+                    .font(Theme.mono(11.5, .regular))
+                    .foregroundStyle(Theme.textFaint)
+                    .lineLimit(1)
+            }
+            .fixedSize()
+
+            HStack(alignment: .center, spacing: centerSpacing) {
+                IconButton(symbol: "backward.end.fill", size: 32, help: "Previous Edit (↑ or ⇧←)") { model.jumpToEdit(forward: false) }
+                IconButton(symbol: "backward.frame.fill", size: 32, help: "Back One Frame (←)") { model.step(frames: -1) }
+                PlayButton(playing: model.isPlaying) { model.togglePlay() }
+                    .padding(.horizontal, playPadding)
+                Menu {
+                    Picker("Preview playback speed", selection: Binding(
+                        get: { model.previewPlaybackRate },
+                        set: { model.setPreviewPlaybackRate($0) }
+                    )) {
+                        ForEach(EditorModel.previewPlaybackRates, id: \.self) { rate in
+                            Text(Self.rateLabel(rate)).tag(rate)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    transportMenuLabel(Self.rateLabel(model.previewPlaybackRate))
                 }
-                Spacer()
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel(Text("Preview playback speed"))
+                .accessibilityValue(Text(Self.rateLabel(model.previewPlaybackRate)))
+                .help("Preview playback speed")
+                IconButton(symbol: "forward.frame.fill", size: 32, help: "Forward One Frame (→)") { model.step(frames: 1) }
+                IconButton(symbol: "forward.end.fill", size: 32, help: "Next Edit (↓ or ⇧→)") { model.jumpToEdit(forward: true) }
+            }
+            .fixedSize()
+
+            HStack(alignment: .center, spacing: trailingSpacing) {
                 IconButton(symbol: "repeat", active: model.loop, size: 28, help: "Loop Playback (L)") { model.loop.toggle() }
-                if roomy && !model.viewerOnly {
+                if !model.viewerOnly {
                     IconButton(symbol: "scopes", active: model.showScopes, size: 28, help: "Video Scopes") { model.showScopes.toggle() }
                 }
                 // Output level, left and right.
@@ -427,38 +473,10 @@ struct TransportBar: View {
                     model.toggleViewerFullScreen()
                 }
             }
-            HStack(alignment: .center, spacing: 4) {
-                IconButton(symbol: "backward.end.fill", size: 32, help: "Previous Edit (↑ or ⇧←)") { model.jumpToEdit(forward: false) }
-                IconButton(symbol: "backward.frame.fill", size: 32, help: "Back One Frame (←)") { model.step(frames: -1) }
-                PlayButton(playing: model.isPlaying) { model.togglePlay() }
-                    .padding(.horizontal, 10)
-                Menu {
-                    Picker("Preview playback speed", selection: Binding(
-                        get: { model.previewPlaybackRate },
-                        set: { model.setPreviewPlaybackRate($0) }
-                    )) {
-                        ForEach(EditorModel.previewPlaybackRates, id: \.self) { rate in
-                            Text(Self.rateLabel(rate)).tag(rate)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                } label: {
-                    transportMenuLabel(Self.rateLabel(model.previewPlaybackRate))
-                }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .accessibilityLabel(Text("Preview playback speed"))
-                .accessibilityValue(Text(Self.rateLabel(model.previewPlaybackRate)))
-                .help("Preview playback speed")
-                IconButton(symbol: "forward.frame.fill", size: 32, help: "Forward One Frame (→)") { model.step(frames: 1) }
-                IconButton(symbol: "forward.end.fill", size: 32, help: "Next Edit (↓ or ⇧→)") { model.jumpToEdit(forward: true) }
-            }
+            .fixedSize()
         }
-        .padding(.horizontal, 16)
-        .frame(height: 76)
-        .onGeometryChange(for: Bool.self) { $0.size.width >= 690 } action: { roomy = $0 }
+        .padding(.horizontal, horizontalPadding)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
     }
 
     private static func rateLabel(_ rate: Float) -> String {
@@ -475,6 +493,34 @@ struct TransportBar: View {
         .frame(height: 24)
         .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.field))
         .contentShape(Rectangle())
+    }
+}
+
+/// Keeps the timecode, playback controls, and viewer tools on one horizontal line,
+/// centering playback controls when clear of both sides and clamping cleanly into the open gap otherwise.
+private struct TransportBarLayout: Layout {
+    var spacing: CGFloat = 12
+    var rowHeight: CGFloat = 76
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let minWidth = subviews.reduce(CGFloat(0)) { $0 + $1.sizeThatFits(.unspecified).width } + spacing * 2
+        return CGSize(width: proposal.width ?? minWidth, height: rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 3 else { return }
+        let leading = subviews[0].sizeThatFits(.unspecified)
+        let center = subviews[1].sizeThatFits(.unspecified)
+        let trailing = subviews[2].sizeThatFits(.unspecified)
+        let y = bounds.midY
+
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: y), anchor: .leading, proposal: ProposedViewSize(leading))
+        subviews[2].place(at: CGPoint(x: bounds.maxX, y: y), anchor: .trailing, proposal: ProposedViewSize(trailing))
+
+        let minCenterX = bounds.minX + leading.width + spacing + center.width / 2
+        let maxCenterX = bounds.maxX - trailing.width - spacing - center.width / 2
+        let centerX = minCenterX <= maxCenterX ? min(max(bounds.midX, minCenterX), maxCenterX) : (minCenterX + maxCenterX) / 2
+        subviews[1].place(at: CGPoint(x: centerX, y: y), anchor: .center, proposal: ProposedViewSize(center))
     }
 }
 

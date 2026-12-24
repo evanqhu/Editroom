@@ -2,6 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct LibraryView: View {
+    static let minWidth: CGFloat = 190
+    static let maxWidth: CGFloat = 440
+
     @ObservedObject var model: EditorModel
     @ObservedObject var media: MediaStore
     @State private var dropTargeted = false

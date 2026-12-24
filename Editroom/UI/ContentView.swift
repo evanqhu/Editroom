@@ -2,6 +2,9 @@ import SwiftUI
 import AppKit
 
 struct ContentView: View {
+    /// Minimum window width: minimum library pane + splitter + single-row preview transport bar + hairline + inspector.
+    static let minWidth: CGFloat = LibraryView.minWidth + 1 + PreviewView.minWidth + 1 + InspectorView.width
+
     @ObservedObject var model: EditorModel
     @ObservedObject private var layout = PanelLayout.shared
     @State private var dropTargeted = false
@@ -18,20 +21,21 @@ struct ContentView: View {
             if model.viewerOnly {
                 PreviewView(model: model)
             } else {
+            let maxLibraryWidth = min(LibraryView.maxWidth, max(LibraryView.minWidth, geo.size.width - InspectorView.width - PreviewView.minWidth - 2))
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     LibraryView(model: model, media: model.media)
-                        .frame(width: layout.libraryWidth)
+                        .frame(width: min(layout.libraryWidth, maxLibraryWidth))
                         // `--library-width N` (testing): the Media panel that wide.
                         .onAppear {
                             let args = CommandLine.arguments
                             if let k = args.firstIndex(of: "--library-width"), args.count > k + 1, let w = Double(args[k + 1]) {
-                                layout.libraryWidth = min(440, max(190, w))
+                                layout.libraryWidth = min(LibraryView.maxWidth, max(LibraryView.minWidth, w))
                             }
                         }
                         .background(MagicAnchor(key: "library"))
                     Splitter(vertical: true) { x in
-                        layout.libraryWidth = min(440, max(190, x - frame.minX))
+                        layout.libraryWidth = min(maxLibraryWidth, max(LibraryView.minWidth, x - frame.minX))
                     }
                     PreviewView(model: model)
                     Hairline(vertical: true)

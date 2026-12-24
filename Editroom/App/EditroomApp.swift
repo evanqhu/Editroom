@@ -235,7 +235,7 @@ struct EditroomApp: App {
     var body: some Scene {
         Window("Editroom", id: "main") {
             WindowRoot(workspace: workspace)
-                .frame(minWidth: 1080, minHeight: 680)
+                .frame(minWidth: ContentView.minWidth, minHeight: 680)
         }
         .defaultSize(width: 1480, height: 940)
         .windowToolbarStyle(.unified(showsTitle: false))
